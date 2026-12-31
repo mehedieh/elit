@@ -1,0 +1,152 @@
+package com.mehedi.elit.ui
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.mehedi.elit.data.AttemptEntity
+import com.mehedi.elit.data.BookmarkEntity
+import com.mehedi.elit.data.Content
+import com.mehedi.elit.data.FlashStateEntity
+import com.mehedi.elit.data.Mcq
+import com.mehedi.elit.data.NoteEntity
+import com.mehedi.elit.data.PdfDocEntity
+import com.mehedi.elit.data.Prefs
+import com.mehedi.elit.data.QuizLogic
+import com.mehedi.elit.data.SessionEntity
+import com.mehedi.elit.data.Store
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+class AppViewModel(app: Application) : AndroidViewModel(app) {
+
+    val store = Store(app)
+
+    private val _content = MutableStateFlow(Content.EMPTY)
+    val content: StateFlow<Content> = _content.asStateFlow()
+
+    private val _loaded = MutableStateFlow(false)
+    val loaded: StateFlow<Boolean> = _loaded.asStateFlow()
+
+    val prefs: StateFlow<Prefs> =
+        store.prefs.stateIn(viewModelScope, SharingStarted.Eagerly, Prefs())
+
+    val bookmarks: StateFlow<List<BookmarkEntity>> =
+        store.bookmarks.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    val notes: StateFlow<List<NoteEntity>> =
+        store.notes.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    val attempts: StateFlow<List<AttemptEntity>> =
+        store.attempts.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    val sessions: StateFlow<List<SessionEntity>> =
+        store.sessions.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    val pdfDocs: StateFlow<List<PdfDocEntity>> =
+        store.pdfDocs.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    val flashState: StateFlow<List<FlashStateEntity>> =
+        store.flashState.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    init {
+        viewModelScope.launch {
+            val c = withContext(Dispatchers.IO) { store.loadContent() }
+            _content.value = c
+            _loaded.value = true
+        }
+    }
+
+    fun isBookmarked(type: String, refId: String): Boolean =
+        bookmarks.value.any { it.id == "$type:$refId" }
+
+    fun toggleBookmark(type: String, refId: String, title: String) {
+        val exists = isBookmarked(type, refId)
+        viewModelScope.launch { store.toggleBookmark(type, refId, title, exists) }
+    }
+
+    fun noteFor(refId: String): NoteEntity? = notes.value.firstOrNull { it.refId == refId }
+
+    fun saveNote(refId: String, title: String, body: String) {
+        viewModelScope.launch { store.saveNote(refId, title, body) }
+    }
+
+    fun deleteNote(id: String) {
+        viewModelScope.launch { store.deleteNote(id) }
+    }
+
+    fun recordQuiz(mode: String, topicId: String, questions: List<Mcq>, selected: Map<String, Int>) {
+        viewModelScope.launch { store.recordQuiz(mode, topicId, questions, selected) }
+    }
+
+    /** Questions whose most recent attempt was wrong. */
+    fun wrongQuestionIds(): Set<String> {
+        val latest = HashMap<String, AttemptEntity>()
+        for (a in attempts.value) {
+            val prev = latest[a.questionId]
+            if (prev == null || a.ts >= prev.ts) latest[a.questionId] = a
+        }
+        return latest.values.filter { !it.correct }.map { it.questionId }.toSet()
+    }
+
+    fun questionsFor(mode: String, topicId: String): List<Mcq> {
+        val all = content.value.mcqs
+        return when (mode) {
+            "topic" -> all.filter { it.topicId == topicId }.shuffled()
+            "exam" -> all.shuffled().take(prefs.value.examCount)
+            "daily" -> QuizLogic.dailyQuestions(
+                all,
+                System.currentTimeMillis() / 86_400_000L,
+                20
+            )
+            "revision" -> {
+                val wrong = wrongQuestionIds()
+                all.filter { it.id in wrong }.shuffled()
+            }
+            else -> all.shuffled().take(20) // practice batch
+        }
+    }
+
+    fun setLanguage(v: String) = viewModelScope.launch { store.setLanguage(v) }
+    fun setBanglaFirst(v: Boolean) = viewModelScope.launch { store.setBanglaFirst(v) }
+    fun setFontScale(v: Float) = viewModelScope.launch { store.setFontScale(v) }
+    fun setLastTopic(v: String) = viewModelScope.launch { store.setLastTopic(v) }
+    fun setLastSourcePage(v: Int) = viewModelScope.launch { store.setLastSourcePage(v) }
+    fun setExamCount(v: Int) = viewModelScope.launch { store.setExamCount(v) }
+    fun setReaderZoom(v: Float) = viewModelScope.launch { store.setReaderZoom(v) }
+
+    fun addPdfDoc(uri: String, name: String, pageCount: Int) {
+        viewModelScope.launch { store.addPdfDoc(uri, name, pageCount) }
+    }
+
+    fun updatePdfPage(uri: String, page: Int) {
+        viewModelScope.launch { store.updatePdfPage(uri, page) }
+    }
+
+    fun deletePdfDoc(uri: String) {
+        viewModelScope.launch { store.deletePdfDoc(uri) }
+    }
+
+    fun setFlashKnown(cardId: String, known: Boolean) {
+        viewModelScope.launch { store.setFlashKnown(cardId, known) }
+    }
+
+    fun clearProgress() {
+        viewModelScope.launch { store.clearProgress() }
+    }
+
+    fun backupJson(): String =
+        store.backupJson(bookmarks.value, notes.value, attempts.value, sessions.value)
+
+    fun restoreBackup(json: String, onResult: (String) -> Unit) {
+        viewModelScope.launch {
+            val msg = store.restoreBackup(json)
+            onResult(msg)
+        }
+    }
+}

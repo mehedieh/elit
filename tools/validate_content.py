@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+"""Validate app/src/main/assets/content.json against the SPEC schema."""
+import json, os, re, sys, collections
+ROOT = os.path.expanduser("~/workspace/english-lit-app")
+path = os.path.join(ROOT, "app/src/main/assets/content.json")
+data = json.load(open(path, encoding="utf-8"))
+errors = []
+def chk(cond, msg):
+    if not cond: errors.append(msg)
+
+VER = {"Verified from PDF","Internally consistent","Possible OCR error",
+       "Conflicting information","Requires external verification",
+       "Not enough source information"}
+LEGACY = set("†‡ˆ‰Š‹ŒŽ•˜™š›œžŸ¡¢£¤¥¦§¨©ª«¬®¯°±²³´µ¶·¸¹º»¼½¾¿")
+
+topics = data["topics"]; topic_ids = [t["id"] for t in topics]
+chk(len(topic_ids) == len(set(topic_ids)), "duplicate topic ids")
+for t in topics:
+    for k in ("id","title","period","category","intro","english","bangla","facts",
+              "authors","examNotes","confused","terms","pageStart","pageEnd","verification"):
+        chk(k in t, f"topic {t.get('id')} missing {k}")
+    chk(t["verification"] in VER, f"topic {t['id']} bad verification {t['verification']}")
+    chk(1 <= t["pageStart"] <= t["pageEnd"] <= 250, f"topic {t['id']} bad pages")
+    chk(6 <= len(t["facts"]) <= 12, f"topic {t['id']} facts={len(t['facts'])}")
+    chk(any("\u0980" <= c <= "\u09ff" for c in t["bangla"]), f"topic {t['id']} bangla has no Bangla script")
+    chk(not any(c in LEGACY for c in t["english"] + t["bangla"]), f"topic {t['id']} contains mojibake")
+
+mcqs = data["mcqs"]; seen = set()
+for m in mcqs:
+    chk(m["topicId"] in topic_ids, f"{m['id']} unknown topicId {m['topicId']}")
+    chk(len(m["options"]) == 4 and all(o.strip() for o in m["options"]), f"{m['id']} options")
+    chk(m["answer"] in (0,1,2,3), f"{m['id']} answer index")
+    chk(1 <= m["page"] <= 250, f"{m['id']} page")
+    chk(m["difficulty"] in ("Easy","Medium","Hard"), f"{m['id']} difficulty")
+    chk(not any(c in LEGACY for c in m["question"] + " ".join(m["options"])), f"{m['id']} mojibake")
+    key = re.sub(r"[^a-z0-9]", "", m["question"].lower())
+    chk(key not in seen, f"{m['id']} duplicate question"); seen.add(key)
+
+for name in ("flashcards","timeline","facts"):
+    for i, x in enumerate(data[name]):
+        chk(1 <= x["page"] <= 250, f"{name}[{i}] page {x['page']}")
+for f in data["facts"]:
+    chk(f["verification"] in VER, f"fact bad verification {f}")
+pages = data["pages"]
+chk([p["page"] for p in pages] == list(range(2,250)), "pages must be PDF 2..249 in order")
+
+print(f"topics={len(topics)} mcqs={len(mcqs)} flashcards={len(data['flashcards'])} "
+      f"timeline={len(data['timeline'])} facts={len(data['facts'])} pages={len(pages)} "
+      f"size={os.path.getsize(path)/1e6:.2f}MB")
+print("mcq topics:", dict(collections.Counter(m['topicId'] for m in mcqs)))
+print("difficulty:", dict(collections.Counter(m['difficulty'] for m in mcqs)))
+if errors:
+    print("FAIL", len(errors)); [print(" -", e) for e in errors[:50]]; sys.exit(1)
+print("VALIDATION PASSED")
