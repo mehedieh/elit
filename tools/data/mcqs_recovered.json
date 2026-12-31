@@ -1,0 +1,1243 @@
+[
+ {
+  "id": "rq-001",
+  "topicId": "renaissance",
+  "question": "'Renaissance' means —",
+  "options": [
+   "the revival of learning",
+   "the revival of hard task",
+   "the revival of life",
+   "the revival of new country"
+  ],
+  "answer": 0,
+  "explanation": "Yes — Renaissance means the revival of learning. Think of Europe waking up to art, science and old Greek and Latin wisdom again.",
+  "page": 54,
+  "difficulty": "Easy",
+  "source": "Past exam question",
+  "authorId": null
+ },
+ {
+  "id": "rq-002",
+  "topicId": "renaissance",
+  "question": "What does the word 'Renaissance' mean?",
+  "options": [
+   "Death",
+   "Old age",
+   "Maturity",
+   "New life"
+  ],
+  "answer": 3,
+  "explanation": "That's right: new life. Renaissance is a rebirth — learning and culture coming alive again.",
+  "page": 54,
+  "difficulty": "Easy",
+  "source": "Past exam question",
+  "authorId": null
+ },
+ {
+  "id": "rq-003",
+  "topicId": "renaissance",
+  "question": "The main feature of the Renaissance is—",
+  "options": [
+   "Humanism",
+   "Utopia",
+   "Polyolbian",
+   "Opus Majas"
+  ],
+  "answer": 0,
+  "explanation": "Exactly — humanism. The Renaissance put human beings, their reason and their potential at the centre.",
+  "page": 54,
+  "difficulty": "Easy",
+  "source": "Past exam question",
+  "authorId": null
+ },
+ {
+  "id": "rq-004",
+  "topicId": "shakespeare",
+  "question": "William Shakespeare is the author of-",
+  "options": [
+   "Paradise Lost",
+   "Old Man & the Sea",
+   "Daffodils",
+   "King Lear"
+  ],
+  "answer": 3,
+  "explanation": "Good one: King Lear. Paradise Lost is Milton's, so keep Shakespeare with his great tragedies like Lear, Hamlet and Macbeth.",
+  "page": 56,
+  "difficulty": "Medium",
+  "source": "Past exam question",
+  "authorId": "william-shakespeare"
+ },
+ {
+  "id": "rq-005",
+  "topicId": "shakespeare",
+  "question": "William Shakespeare is a famous ___ century English Playwright",
+  "options": [
+   "nineteenth",
+   "sixteenth",
+   "eighteenth",
+   "fifteenth"
+  ],
+  "answer": 1,
+  "explanation": "Yes — the sixteenth century. Shakespeare was born in 1564, so picture him in Elizabethan England.",
+  "page": 57,
+  "difficulty": "Medium",
+  "source": "Past exam question",
+  "authorId": "william-shakespeare"
+ },
+ {
+  "id": "rq-006",
+  "topicId": "shakespeare",
+  "question": "Munir Chowdhury's 'Mukhra Romoni Boshikoron' is a translation of a work by whom?",
+  "options": [
+   "William Wordsworth",
+   "W. Somerset Maugham",
+   "William Shakespeare",
+   "Charles Dickens"
+  ],
+  "answer": 2,
+  "explanation": "That's right: William Shakespeare. Munir Chowdhury translated Shakespeare's The Taming of the Shrew under that Bangla title.",
+  "page": 58,
+  "difficulty": "Medium",
+  "source": "Past exam question",
+  "authorId": "william-shakespeare"
+ },
+ {
+  "id": "rq-007",
+  "topicId": "shakespeare",
+  "question": "Shakespearean play consists of -----",
+  "options": [
+   "Three acts",
+   "two acts",
+   "five acts",
+   "four acts"
+  ],
+  "answer": 2,
+  "explanation": "Exactly — five acts. A Shakespearean play is built in five acts, so count them on one hand and you'll remember.",
+  "page": 58,
+  "difficulty": "Medium",
+  "source": "Past exam question",
+  "authorId": "william-shakespeare"
+ },
+ {
+  "id": "rq-008",
+  "topicId": "shakespeare",
+  "question": "Ishwar Chandra Vidyasagar's 'Bhranti Bilas' is a translation of which work?",
+  "options": [
+   "Uncle Tom's Cabin",
+   "Doll's House",
+   "Macheth",
+   "The Comedy of Errors"
+  ],
+  "answer": 3,
+  "explanation": "Good one: The Comedy of Errors. Vidyasagar turned Shakespeare's comedy of mistaken twins into Bhranti Bilas.",
+  "page": 58,
+  "difficulty": "Medium",
+  "source": "Past exam question",
+  "authorId": "william-shakespeare"
+ },
+ {
+  "id": "rq-009",
+  "topicId": "shakespeare",
+  "question": "Who wrote the play Macbeth?",
+  "options": [
+   "William Wordsworth",
+   "William Shakespeare",
+   "John Milton",
+   "George Bernard Shaw"
+  ],
+  "answer": 1,
+  "explanation": "Yes — William Shakespeare. Macbeth is one of his great tragedies, full of ambition and guilt.",
+  "page": 59,
+  "difficulty": "Easy",
+  "source": "Past exam question",
+  "authorId": "william-shakespeare"
+ },
+ {
+  "id": "rq-010",
+  "topicId": "romantic",
+  "question": "Why is the poet so sad to see the Daffodils in 'The Daffodils'?",
+  "options": [
+   "The poet is asd because the flowers have not bloomed fully.",
+   "The poet is sad because winter will soon arrive.",
+   "The poet is sad because the flowers remind him of his own death.",
+   "The poet is sad because the flowers are far from his home."
+  ],
+  "answer": 2,
+  "explanation": "The answer you're looking for is that the flowers remind him of his own death. Short-lived flowers often make poets think about how brief human life is.",
+  "page": 60,
+  "difficulty": "Medium",
+  "source": "Past exam question",
+  "authorId": "william-wordsworth"
+ },
+ {
+  "id": "rq-011",
+  "topicId": "shakespeare",
+  "question": "Who said 'Cowards die many times before their death.'",
+  "options": [
+   "Shakespeare",
+   "Franklin",
+   "Carlyle",
+   "Alexander Pope"
+  ],
+  "answer": 0,
+  "explanation": "That's right: Shakespeare. The line is spoken by Julius Caesar, who refuses to fear death.",
+  "page": 63,
+  "difficulty": "Easy",
+  "source": "Past exam question",
+  "authorId": "william-shakespeare"
+ },
+ {
+  "id": "rq-012",
+  "topicId": "titles-epithets",
+  "question": "Who is called the poet of poets?",
+  "options": [
+   "Geoffrey Chaucer",
+   "Edmund Spenser",
+   "Francis Bacon",
+   "William Shakespeare"
+  ],
+  "answer": 1,
+  "explanation": "Remember it like this: Edmund Spenser, the poet of poets. His Faerie Queene earned him that grand title.",
+  "page": 64,
+  "difficulty": "Easy",
+  "source": "Past exam question",
+  "authorId": "edmund-spenser"
+ },
+ {
+  "id": "rq-013",
+  "topicId": "shakespeare",
+  "question": "Shylock is a character in which play?",
+  "options": [
+   "Doctor Faustus",
+   "The Merchant of Venice",
+   "The Way of the World",
+   "Arms and the Man"
+  ],
+  "answer": 1,
+  "explanation": "Exactly — The Merchant of Venice. Shylock is the moneylender who demands his pound of flesh.",
+  "page": 64,
+  "difficulty": "Medium",
+  "source": "Past exam question",
+  "authorId": "william-shakespeare"
+ },
+ {
+  "id": "rq-014",
+  "topicId": "titles-epithets",
+  "question": "Who is considered to be the father of English Poem?",
+  "options": [
+   "William Langland",
+   "Thomas More",
+   "Francis Bacon",
+   "Geoffrey Chaucer"
+  ],
+  "answer": 3,
+  "explanation": "Yes — Geoffrey Chaucer. He is honoured as the father of English poetry, so link his name with firsts.",
+  "page": 64,
+  "difficulty": "Easy",
+  "source": "Past exam question",
+  "authorId": "geoffrey-chaucer"
+ },
+ {
+  "id": "rq-015",
+  "topicId": "shakespeare",
+  "question": "'There are more things in heaven and earth, Horatio, / Than are dreamt of in our philosophy.' This line is taken from which play by Shakespeare?",
+  "options": [
+   "Hamlet",
+   "King Lear",
+   "Macbeth",
+   "Othello"
+  ],
+  "answer": 0,
+  "explanation": "Good one: Hamlet. Hamlet says it to his friend Horatio after seeing his father's ghost.",
+  "page": 64,
+  "difficulty": "Medium",
+  "source": "Past exam question",
+  "authorId": "william-shakespeare"
+ },
+ {
+  "id": "rq-016",
+  "topicId": "restoration",
+  "question": "Who of the following is a famous epic poet in English literature? / Of the following authors who wrote an epic?",
+  "options": [
+   "Jane Mansfield",
+   "John Milton",
+   "William Cowper",
+   "William Shakespeare"
+  ],
+  "answer": 1,
+  "explanation": "That's right: John Milton. His Paradise Lost is the great English epic to remember here.",
+  "page": 86,
+  "difficulty": "Medium",
+  "source": "Past exam question",
+  "authorId": "john-milton"
+ },
+ {
+  "id": "rq-017",
+  "topicId": "restoration",
+  "question": "Who is the author of the elegy 'Lycidas'?",
+  "options": [
+   "Thomas Gray",
+   "Alfred Tennyson",
+   "John Milton",
+   "John Keats"
+  ],
+  "answer": 2,
+  "explanation": "Exactly — John Milton. Lycidas is his elegy for his friend Edward King.",
+  "page": 86,
+  "difficulty": "Easy",
+  "source": "Past exam question",
+  "authorId": "john-milton"
+ },
+ {
+  "id": "rq-018",
+  "topicId": "romantic",
+  "question": "'Water, water, everywhere, not a drop to drink' — which poet wrote this line?",
+  "options": [
+   "Wordsworth",
+   "Gray",
+   "Coleridge",
+   "Scott"
+  ],
+  "answer": 2,
+  "explanation": "Yes — Coleridge. The line comes from The Rime of the Ancient Mariner, where the sailors are surrounded by sea water they cannot drink.",
+  "page": 103,
+  "difficulty": "Hard",
+  "source": "Past exam question",
+  "authorId": "samuel-taylor-coleridge"
+ },
+ {
+  "id": "rq-019",
+  "topicId": "romantic",
+  "question": "Most important feature of a romantic poetry is---",
+  "options": [
+   "Beauty",
+   "Nature",
+   "Subjectivity",
+   "Imagination"
+  ],
+  "answer": 2,
+  "explanation": "The best answer here is subjectivity. Romantic poetry turns inward — the poet's own feelings, the 'I', come first, with imagination and nature close behind.",
+  "page": 104,
+  "difficulty": "Medium",
+  "source": "Past exam question",
+  "authorId": null
+ },
+ {
+  "id": "rq-020",
+  "topicId": "romantic",
+  "question": "The period from 1798 to 1832 is known as which age in English literature?",
+  "options": [
+   "The Renaissance Period",
+   "The Elizabethan Age",
+   "The Restoration",
+   "The Romantic Age"
+  ],
+  "answer": 3,
+  "explanation": "That's right: the Romantic Age. It begins with Lyrical Ballads in 1798 — a date worth locking in.",
+  "page": 104,
+  "difficulty": "Medium",
+  "source": "Past exam question",
+  "authorId": null
+ },
+ {
+  "id": "rq-021",
+  "topicId": "romantic",
+  "question": "Who of the following was both a poet and painter?",
+  "options": [
+   "Keats",
+   "Donne",
+   "Blake",
+   "Spenser"
+  ],
+  "answer": 2,
+  "explanation": "Exactly — William Blake. He wrote poems and also engraved and painted his own illustrations.",
+  "page": 104,
+  "difficulty": "Easy",
+  "source": "Past exam question",
+  "authorId": "william-blake"
+ },
+ {
+  "id": "rq-022",
+  "topicId": "romantic",
+  "question": "Who was a contemporary poet of William Wordsworth?",
+  "options": [
+   "T.S. Eliot",
+   "W.B. Yeats",
+   "D.G. Rossetti",
+   "S.T. Coleridge"
+  ],
+  "answer": 3,
+  "explanation": "Good one: S. T. Coleridge. Wordsworth and Coleridge worked together on Lyrical Ballads, so remember them as a pair.",
+  "page": 105,
+  "difficulty": "Easy",
+  "source": "Past exam question",
+  "authorId": "william-wordsworth"
+ },
+ {
+  "id": "rq-023",
+  "topicId": "romantic",
+  "question": "Who wrote the poem 'Solitary Reaper'?",
+  "options": [
+   "Wordsworth",
+   "Shelley",
+   "Keats",
+   "Shakespeare"
+  ],
+  "answer": 0,
+  "explanation": "Yes — Wordsworth. The Solitary Reaper sings alone in the field, and the poet carries her music in his heart.",
+  "page": 106,
+  "difficulty": "Easy",
+  "source": "Past exam question",
+  "authorId": "william-wordsworth"
+ },
+ {
+  "id": "rq-024",
+  "topicId": "romantic",
+  "question": "Which poet wrote poems about Lucy?",
+  "options": [
+   "S.T. Coleridge",
+   "P.B. Shelley",
+   "William Wordsworth",
+   "Lord Byron"
+  ],
+  "answer": 2,
+  "explanation": "That's right: William Wordsworth. His Lucy poems are short, tender poems about a girl who dies young.",
+  "page": 106,
+  "difficulty": "Easy",
+  "source": "Past exam question",
+  "authorId": "william-wordsworth"
+ },
+ {
+  "id": "rq-025",
+  "topicId": "romantic",
+  "question": "What kind of work is 'The Daffodils'?",
+  "options": [
+   "A novel",
+   "A poem",
+   "A play",
+   "A travelogue"
+  ],
+  "answer": 1,
+  "explanation": "Exactly — a poem. Wordsworth's daffodils dance beside the lake and return to cheer him in memory.",
+  "page": 106,
+  "difficulty": "Easy",
+  "source": "Past exam question",
+  "authorId": "william-wordsworth"
+ },
+ {
+  "id": "rq-026",
+  "topicId": "romantic",
+  "question": "Who is known as the poet of 'Skylark and Wind'?",
+  "options": [
+   "Lord Byron",
+   "John Keats",
+   "W. Wordsworth",
+   "P B Shelley"
+  ],
+  "answer": 3,
+  "explanation": "Remember it like this: P. B. Shelley. His To a Skylark and Ode to the West Wind make the pairing easy.",
+  "page": 108,
+  "difficulty": "Easy",
+  "source": "Past exam question",
+  "authorId": "percy-bysshe-shelley"
+ },
+ {
+  "id": "rq-027",
+  "topicId": "romantic",
+  "question": "Which English poet died of tuberculosis?",
+  "options": [
+   "P. B Shelley",
+   "Robert Burns",
+   "S. T. Coleridge",
+   "John Keats"
+  ],
+  "answer": 3,
+  "explanation": "Yes — John Keats. He died very young, at twenty-five, which makes his great odes even more remarkable.",
+  "page": 109,
+  "difficulty": "Easy",
+  "source": "Past exam question",
+  "authorId": "john-keats"
+ },
+ {
+  "id": "rq-028",
+  "topicId": "romantic",
+  "question": "Who wrote 'Ode to a Nightingale?'",
+  "options": [
+   "Pope",
+   "Shelley",
+   "Wordsworth",
+   "Keats"
+  ],
+  "answer": 3,
+  "explanation": "That's right: Keats. Ode to a Nightingale is one of his famous odes, alongside Ode on a Grecian Urn.",
+  "page": 109,
+  "difficulty": "Easy",
+  "source": "Past exam question",
+  "authorId": "john-keats"
+ },
+ {
+  "id": "rq-029",
+  "topicId": "romantic",
+  "question": "Who said that death is simply 'A Short Sleep'?",
+  "options": [
+   "Lord Byron",
+   "John Keats",
+   "Michael Madhusudan Dutt",
+   "Sweetman"
+  ],
+  "answer": 1,
+  "explanation": "The answer you're looking for is John Keats. He faced death young, and sleep is a gentle image for it in his poetry.",
+  "page": 109,
+  "difficulty": "Easy",
+  "source": "Past exam question",
+  "authorId": "john-keats"
+ },
+ {
+  "id": "rq-030",
+  "topicId": "romantic",
+  "question": "John Keats was a poet of which period?",
+  "options": [
+   "Romantic",
+   "Classical",
+   "Modern",
+   "Ancient"
+  ],
+  "answer": 0,
+  "explanation": "Exactly — Romantic. Keats stands with Wordsworth, Coleridge, Shelley and Byron in the Romantic age.",
+  "page": 109,
+  "difficulty": "Medium",
+  "source": "Past exam question",
+  "authorId": "john-keats"
+ },
+ {
+  "id": "rq-031",
+  "topicId": "romantic",
+  "question": "Who is sometimes called 'Rebel Poet?'",
+  "options": [
+   "S. T. Coleridge",
+   "William Wordsworth",
+   "John Keats",
+   "Lord Byron"
+  ],
+  "answer": 3,
+  "explanation": "Good one: Lord Byron. His bold, defiant heroes gave us the very idea of the Byronic rebel.",
+  "page": 109,
+  "difficulty": "Easy",
+  "source": "Past exam question",
+  "authorId": "lord-byron"
+ },
+ {
+  "id": "rq-032",
+  "topicId": "romantic",
+  "question": "Who was William Hazlitt?",
+  "options": [
+   "Novelist",
+   "Essayist",
+   "Dramatist",
+   "Poet"
+  ],
+  "answer": 1,
+  "explanation": "Yes — an essayist. Hazlitt is remembered for his sharp, lively essays and criticism.",
+  "page": 112,
+  "difficulty": "Easy",
+  "source": "Past exam question",
+  "authorId": "william-hazlitt"
+ },
+ {
+  "id": "rq-033",
+  "topicId": "victorian",
+  "question": "Who is the poet of the Victorian age?",
+  "options": [
+   "Helen Keller",
+   "Matthew Arnold",
+   "Shakespeare",
+   "Robert Browning"
+  ],
+  "answer": 1,
+  "explanation": "The best fit here is Matthew Arnold. His poetry of doubt and loss speaks for the Victorian age, while Browning is its great master of the dramatic monologue.",
+  "page": 134,
+  "difficulty": "Easy",
+  "source": "Past exam question",
+  "authorId": "matthew-arnold"
+ },
+ {
+  "id": "rq-034",
+  "topicId": "victorian",
+  "question": "The poem 'The Patriot' is written by--",
+  "options": [
+   "Alfred Tennyson",
+   "Robert Browning",
+   "Matthew Arnold",
+   "John Donne"
+  ],
+  "answer": 1,
+  "explanation": "That's right: Robert Browning. Keep Browning linked with dramatic poems spoken by a single character.",
+  "page": 134,
+  "difficulty": "Easy",
+  "source": "Past exam question",
+  "authorId": "robert-browning"
+ },
+ {
+  "id": "rq-035",
+  "topicId": "victorian",
+  "question": "Vanity Fair is a novel by--",
+  "options": [
+   "Dickens",
+   "Thackeray",
+   "Scott",
+   "Fielding"
+  ],
+  "answer": 1,
+  "explanation": "Exactly — Thackeray. Vanity Fair, with Becky Sharp at its centre, is his masterpiece.",
+  "page": 135,
+  "difficulty": "Medium",
+  "source": "Past exam question",
+  "authorId": "william-makepeace-thackeray"
+ },
+ {
+  "id": "rq-036",
+  "topicId": "victorian",
+  "question": "Who wrote the two famous novels, 'David Copperfield' and 'A Tale of Two Cities'?",
+  "options": [
+   "Thomas Hardy",
+   "Jane Austen",
+   "George Eliot",
+   "Charles Dickens"
+  ],
+  "answer": 3,
+  "explanation": "Good one: Charles Dickens. Both novels are his, so Dickens is the name to pair with them.",
+  "page": 135,
+  "difficulty": "Medium",
+  "source": "Past exam question",
+  "authorId": "charles-dickens"
+ },
+ {
+  "id": "rq-037",
+  "topicId": "victorian",
+  "question": "Which of these was written by Charles Dickens?",
+  "options": [
+   "The Moon and the Sixpence",
+   "As you Like It",
+   "David Copperfield",
+   "The Old and the Sea"
+  ],
+  "answer": 2,
+  "explanation": "Yes — David Copperfield. It is Dickens's most autobiographical novel.",
+  "page": 135,
+  "difficulty": "Easy",
+  "source": "Past exam question",
+  "authorId": "charles-dickens"
+ },
+ {
+  "id": "rq-038",
+  "topicId": "shakespeare",
+  "question": "The central idea of 'Under the greenwood tree' is that:",
+  "options": [
+   "life in the forest is dangerous",
+   "urban life is disgusting",
+   "we all should live simple life",
+   "life in nature is simple and free"
+  ],
+  "answer": 3,
+  "explanation": "That's right: life in nature is simple and free. The song in As You Like It praises the easy life under the trees.",
+  "page": 136,
+  "difficulty": "Medium",
+  "source": "Past exam question",
+  "authorId": "william-shakespeare"
+ },
+ {
+  "id": "rq-039",
+  "topicId": "important-facts",
+  "question": "'Give me good mothers, I will give you a good nation' was the observation of-",
+  "options": [
+   "Hitler",
+   "Abraham Lincoln",
+   "Napoleon",
+   "Sheikh Mojib"
+  ],
+  "answer": 2,
+  "explanation": "The answer you're looking for is Napoleon. The saying praises mothers as the makers of a nation's character.",
+  "page": 136,
+  "difficulty": "Medium",
+  "source": "Past exam question",
+  "authorId": "napoleon-bonaparte"
+ },
+ {
+  "id": "rq-040",
+  "topicId": "victorian",
+  "question": "Who is called the father of the short story?",
+  "options": [
+   "Edgar Allan Poe",
+   "T. S. Eliot",
+   "W. Somerset Maugham",
+   "None of these"
+  ],
+  "answer": 0,
+  "explanation": "Exactly — Edgar Allan Poe. He shaped the modern short story with tales like The Fall of the House of Usher.",
+  "page": 137,
+  "difficulty": "Easy",
+  "source": "Past exam question",
+  "authorId": "edgar-allan-poe"
+ },
+ {
+  "id": "rq-041",
+  "topicId": "modern",
+  "question": "Who wrote 'Man and Superman'?",
+  "options": [
+   "William Shakespeare",
+   "G. B Shaw",
+   "Leo Tolstoy",
+   "Gharles Dickens"
+  ],
+  "answer": 1,
+  "explanation": "Good one: G. B. Shaw. Man and Superman is one of his famous plays of ideas.",
+  "page": 193,
+  "difficulty": "Easy",
+  "source": "Past exam question",
+  "authorId": "george-bernard-shaw"
+ },
+ {
+  "id": "rq-042",
+  "topicId": "modern",
+  "question": "Who is the author of 'To the Lighthouse'?",
+  "options": [
+   "Jane Austen",
+   "Shakespeare",
+   "S. T. Coleridge",
+   "Virginia Woolf"
+  ],
+  "answer": 3,
+  "explanation": "Yes — Virginia Woolf. To the Lighthouse is a landmark of modernist, stream-of-consciousness writing.",
+  "page": 195,
+  "difficulty": "Easy",
+  "source": "Past exam question",
+  "authorId": "virginia-woolf"
+ },
+ {
+  "id": "rq-043",
+  "topicId": "modern",
+  "question": "The most striking feature of D.H. Lawrence's character is that-",
+  "options": [
+   "they almost portray himself",
+   "they live a very simple life",
+   "they are all aristocrats",
+   "they are sly of themselves"
+  ],
+  "answer": 0,
+  "explanation": "That's right: they almost portray himself. Lawrence poured his own life and feelings into his characters.",
+  "page": 195,
+  "difficulty": "Medium",
+  "source": "Past exam question",
+  "authorId": "d-h-lawrence"
+ },
+ {
+  "id": "rq-044",
+  "topicId": "modern",
+  "question": "Who is the author of 'Dr. Zivago'?",
+  "options": [
+   "Boris Pasternak",
+   "Leo Tolstoy",
+   "Rabindranath Tagore",
+   "Dante"
+  ],
+  "answer": 0,
+  "explanation": "Exactly — Boris Pasternak. Doctor Zhivago made him famous around the world.",
+  "page": 196,
+  "difficulty": "Easy",
+  "source": "Past exam question",
+  "authorId": "boris-pasternak"
+ },
+ {
+  "id": "rq-045",
+  "topicId": "figures-forms",
+  "question": "'Melodrama' is a kind of play of—",
+  "options": [
+   "violent and sensational themes",
+   "historical themes",
+   "philosophical themes",
+   "pathetics themes"
+  ],
+  "answer": 0,
+  "explanation": "Remember it like this: violent and sensational themes. Melodrama goes big on emotion and excitement.",
+  "page": 197,
+  "difficulty": "Easy",
+  "source": "Past exam question",
+  "authorId": null
+ },
+ {
+  "id": "rq-046",
+  "topicId": "figures-forms",
+  "question": "A Fantasy is—",
+  "options": [
+   "An imaginary story",
+   "A funny film",
+   "A real life event",
+   "A funny place"
+  ],
+  "answer": 0,
+  "explanation": "Yes — an imaginary story. Fantasy leaves the real world behind and invents its own.",
+  "page": 197,
+  "difficulty": "Medium",
+  "source": "Past exam question",
+  "authorId": null
+ },
+ {
+  "id": "rq-047",
+  "topicId": "figures-forms",
+  "question": "What does 'Blank Verse' mean?",
+  "options": [
+   "Alliteration",
+   "Unrhymed verse",
+   "Payar metre",
+   "An epic"
+  ],
+  "answer": 1,
+  "explanation": "That's right: unrhymed verse. Blank verse keeps a steady rhythm, usually iambic pentameter, without rhyme at the line ends.",
+  "page": 197,
+  "difficulty": "Easy",
+  "source": "Past exam question",
+  "authorId": null
+ },
+ {
+  "id": "rq-048",
+  "topicId": "figures-forms",
+  "question": "A drama is a/an",
+  "options": [
+   "novel retold in dialogue",
+   "magical performances on the stage",
+   "fairy tale",
+   "story translated into action"
+  ],
+  "answer": 1,
+  "explanation": "The answer here is magical performances on the stage. Drama lives when actors bring it before an audience.",
+  "page": 197,
+  "difficulty": "Medium",
+  "source": "Past exam question",
+  "authorId": null
+ },
+ {
+  "id": "rq-049",
+  "topicId": "figures-forms",
+  "question": "What is meant by a 'Canto'?",
+  "options": [
+   "A stanza of a long poem",
+   "An act of a play",
+   "A division of an epic",
+   "A poem in blank verse"
+  ],
+  "answer": 2,
+  "explanation": "Exactly — a division of an epic. Think of a canto as a chapter of a long epic poem.",
+  "page": 197,
+  "difficulty": "Easy",
+  "source": "Past exam question",
+  "authorId": null
+ },
+ {
+  "id": "rq-050",
+  "topicId": "modern",
+  "question": "Who among the following is not a recipient of the Nobel Prize in Literature?",
+  "options": [
+   "Rabindranath Togore",
+   "W. B Yeats",
+   "T. S Eliot",
+   "Robert Browning"
+  ],
+  "answer": 3,
+  "explanation": "Good one: Robert Browning. Tagore, Yeats and Eliot all won the Nobel Prize; Browning lived before it began.",
+  "page": 199,
+  "difficulty": "Hard",
+  "source": "Past exam question",
+  "authorId": "robert-browning"
+ },
+ {
+  "id": "rq-051",
+  "topicId": "modern",
+  "question": "Who is the father of Modern English Literature?",
+  "options": [
+   "G. B. Shaw",
+   "Shakespare",
+   "P.B. Shelley",
+   "William Wordswroth"
+  ],
+  "answer": 0,
+  "explanation": "Yes — G. B. Shaw. His plays reshaped modern English drama with wit and social criticism.",
+  "page": 200,
+  "difficulty": "Easy",
+  "source": "Past exam question",
+  "authorId": "george-bernard-shaw"
+ },
+ {
+  "id": "rq-052",
+  "topicId": "modern",
+  "question": "Who was not awarded the Nobel Prize?",
+  "options": [
+   "John Galsworthy",
+   "Orhan Pamuk",
+   "Winston Churchill",
+   "Elizabeth Barrett"
+  ],
+  "answer": 3,
+  "explanation": "That's right: Elizabeth Barrett Browning. She died long before the Nobel Prize existed.",
+  "page": 201,
+  "difficulty": "Hard",
+  "source": "Past exam question",
+  "authorId": "elizabeth-barrett-browning"
+ },
+ {
+  "id": "rq-053",
+  "topicId": "important-facts",
+  "question": "Who is the author of 'The Asian Drama'?",
+  "options": [
+   "Amartya Sen",
+   "Gunnar Myrdal",
+   "Michael Lipton",
+   "William Rostow"
+  ],
+  "answer": 1,
+  "explanation": "Exactly — Gunnar Myrdal. The Asian Drama is his famous study of poverty and development in Asia.",
+  "page": 201,
+  "difficulty": "Easy",
+  "source": "Past exam question",
+  "authorId": "gunnar-myrdal"
+ },
+ {
+  "id": "rq-054",
+  "topicId": "modern",
+  "question": "Who received the Nobel Prize for Literature in 2013?",
+  "options": [
+   "Alice Munro",
+   "Gunter Grass",
+   "Nadine Gordimer",
+   "V.S. Naipaul"
+  ],
+  "answer": 0,
+  "explanation": "Remember it like this: Alice Munro. The Canadian master of the short story won in 2013.",
+  "page": 202,
+  "difficulty": "Easy",
+  "source": "Past exam question",
+  "authorId": "alice-munro"
+ },
+ {
+  "id": "rq-055",
+  "topicId": "important-facts",
+  "question": "Phoenix is—",
+  "options": [
+   "an imaginery bullock",
+   "a mythical goat",
+   "a mythical bird regenerating from ashes",
+   "a dead mythical bird"
+  ],
+  "answer": 2,
+  "explanation": "Yes — a mythical bird regenerating from ashes. The phoenix rises new from its own ashes, a symbol of rebirth.",
+  "page": 203,
+  "difficulty": "Medium",
+  "source": "Past exam question",
+  "authorId": null
+ },
+ {
+  "id": "rq-056",
+  "topicId": "important-facts",
+  "question": "Who wrote 'Captive Lady'?",
+  "options": [
+   "William Wordsworth",
+   "P. B. Shelley",
+   "Michael Madhusudan Dutt",
+   "Lord Byron"
+  ],
+  "answer": 2,
+  "explanation": "That's right: Michael Madhusudan Dutt. The Captive Lady was his early English poem.",
+  "page": 203,
+  "difficulty": "Easy",
+  "source": "Past exam question",
+  "authorId": "michael-madhusudan-dutt"
+ },
+ {
+  "id": "rq-057",
+  "topicId": "modern",
+  "question": "Who is the author of 'Harry Potter and the Half Blood Prince'?",
+  "options": [
+   "J.K Rowling",
+   "Sir Walter Scott",
+   "Verginia",
+   "Alexander Dumas"
+  ],
+  "answer": 0,
+  "explanation": "Exactly — J. K. Rowling. She created Harry Potter and the whole wizarding world.",
+  "page": 204,
+  "difficulty": "Medium",
+  "source": "Past exam question",
+  "authorId": "j-k-rowling"
+ },
+ {
+  "id": "rq-058",
+  "topicId": "modern",
+  "question": "Who is the author of the poem 'Mending Wall'?",
+  "options": [
+   "William Shakespeare",
+   "William Wordworth",
+   "Robert Frost",
+   "Henry Longfellow"
+  ],
+  "answer": 2,
+  "explanation": "Good one: Robert Frost. Mending Wall asks whether good fences really make good neighbours.",
+  "page": 205,
+  "difficulty": "Easy",
+  "source": "Past exam question",
+  "authorId": "robert-frost"
+ },
+ {
+  "id": "rq-059",
+  "topicId": "important-facts",
+  "question": "Who is the author of 'A Brief History of Time'?",
+  "options": [
+   "Albert Einstein",
+   "Isaac Newton",
+   "Jagadish Chandra Bose",
+   "Stephen Hawking"
+  ],
+  "answer": 3,
+  "explanation": "Yes — Stephen Hawking. His book brought black holes and the universe to ordinary readers.",
+  "page": 206,
+  "difficulty": "Easy",
+  "source": "Past exam question",
+  "authorId": "stephen-hawking"
+ },
+ {
+  "id": "rq-060",
+  "topicId": "modern",
+  "question": "Who is the author of 'Point Counterpoint'?",
+  "options": [
+   "C. Bronte",
+   "H.G. Wells",
+   "Galsworthy",
+   "Huxley"
+  ],
+  "answer": 3,
+  "explanation": "That's right: Aldous Huxley. Point Counterpoint is one of his best-known novels.",
+  "page": 206,
+  "difficulty": "Easy",
+  "source": "Past exam question",
+  "authorId": "aldous-huxley"
+ },
+ {
+  "id": "rq-061",
+  "topicId": "victorian",
+  "question": "Who is the author of Uncle Tom's Cabin?",
+  "options": [
+   "Tennyson",
+   "Pearl S. Buck",
+   "Mrs. Harriet Stowe",
+   "Thomas Hardy"
+  ],
+  "answer": 2,
+  "explanation": "Exactly — Harriet Beecher Stowe. Uncle Tom's Cabin stirred America against slavery.",
+  "page": 206,
+  "difficulty": "Easy",
+  "source": "Past exam question",
+  "authorId": "harriet-beecher-stowe"
+ },
+ {
+  "id": "rq-062",
+  "topicId": "modern",
+  "question": "Who wrote the poem 'Time, You Old Gipsy Man'?",
+  "options": [
+   "Ralph Hodgson",
+   "Laurence Binya",
+   "W.B. Keats",
+   "Robert Frost"
+  ],
+  "answer": 0,
+  "explanation": "Remember it like this: Ralph Hodgson. His poem pictures Time as an old gipsy man who never stops moving.",
+  "page": 206,
+  "difficulty": "Easy",
+  "source": "Past exam question",
+  "authorId": "ralph-hodgson"
+ },
+ {
+  "id": "rq-063",
+  "topicId": "important-facts",
+  "question": "Who is the author of 'The Affluent Society'?",
+  "options": [
+   "H.G. Wells",
+   "J.K. Galbrath",
+   "Eliot",
+   "David Hume"
+  ],
+  "answer": 1,
+  "explanation": "Yes — J. K. Galbraith. The Affluent Society examined wealth and poverty in modern America.",
+  "page": 207,
+  "difficulty": "Easy",
+  "source": "Past exam question",
+  "authorId": "j-k-galbraith"
+ },
+ {
+  "id": "rq-064",
+  "topicId": "victorian",
+  "question": "What was George Eliot's real name?",
+  "options": [
+   "T.S. Eliot",
+   "Jane Austen",
+   "Mary Anne Evans",
+   "William Hazlitt"
+  ],
+  "answer": 2,
+  "explanation": "That's right: Mary Anne Evans. She wrote as George Eliot so her novels would be taken seriously.",
+  "page": 207,
+  "difficulty": "Easy",
+  "source": "Past exam question",
+  "authorId": "george-eliot"
+ },
+ {
+  "id": "rq-065",
+  "topicId": "important-facts",
+  "question": "What is the name of Whitehead's famous work?",
+  "options": [
+   "The Social Contract",
+   "The Aim of Education",
+   "The Rythm of Education",
+   "Education and Democracy"
+  ],
+  "answer": 1,
+  "explanation": "The answer you're looking for is The Aims of Education. Alfred North Whitehead wrote it about how learning should come alive.",
+  "page": 207,
+  "difficulty": "Easy",
+  "source": "Past exam question",
+  "authorId": "alfred-north-whitehead"
+ },
+ {
+  "id": "rq-066",
+  "topicId": "figures-meaning",
+  "question": "The sentence, 'Death, thou shalt not die.' is an example of—",
+  "options": [
+   "Simile",
+   "metaphor",
+   "irony",
+   "paradox"
+  ],
+  "answer": 3,
+  "explanation": "Exactly — paradox. Death that cannot die sounds impossible, yet it carries a deep truth.",
+  "page": 208,
+  "difficulty": "Hard",
+  "source": "Past exam question",
+  "authorId": "john-donne"
+ },
+ {
+  "id": "rq-067",
+  "topicId": "figures-forms",
+  "question": "Protagonist indicates",
+  "options": [
+   "the villain in a play",
+   "the clown in a play",
+   "the leading character or actor in a play",
+   "the stage-director of a play"
+  ],
+  "answer": 2,
+  "explanation": "Good one: the leading character or actor in a play. The protagonist is the hero at the centre of the action.",
+  "page": 208,
+  "difficulty": "Medium",
+  "source": "Past exam question",
+  "authorId": null
+ },
+ {
+  "id": "rq-068",
+  "topicId": "modern",
+  "question": "'A Passage to India' is written by---",
+  "options": [
+   "E. M. Forster",
+   "Rudyard Kipling",
+   "Galls Worth",
+   "A. H. Auden"
+  ],
+  "answer": 0,
+  "explanation": "Yes — E. M. Forster. A Passage to India explores friendship across the divide of British India.",
+  "page": 209,
+  "difficulty": "Easy",
+  "source": "Past exam question",
+  "authorId": "e-m-forster"
+ },
+ {
+  "id": "rq-069",
+  "topicId": "important-facts",
+  "question": "The only medium of literature is -",
+  "options": [
+   "language",
+   "painting",
+   "sculptor",
+   "architecture"
+  ],
+  "answer": 0,
+  "explanation": "Exactly — language. Painting uses colour and sculpture uses stone, but literature is made of words.",
+  "page": 212,
+  "difficulty": "Easy",
+  "source": "Past exam question",
+  "authorId": null
+ },
+ {
+  "id": "rq-070",
+  "topicId": "important-facts",
+  "question": "What is the salient feature of all literatures?",
+  "options": [
+   "Artistic quality",
+   "Sensuous quality",
+   "Joyous/Suggestive quality",
+   "Reflective quality"
+  ],
+  "answer": 0,
+  "explanation": "Remember it like this: artistic quality. Whatever the form, literature shapes language into art.",
+  "page": 212,
+  "difficulty": "Easy",
+  "source": "Past exam question",
+  "authorId": null
+ },
+ {
+  "id": "rq-072",
+  "topicId": "important-facts",
+  "question": "Who said, 'Be You Ever So High, the Law is Above You'?",
+  "options": [
+   "Justice Atkinson",
+   "Justice Marshal",
+   "Lord Denning",
+   "Justice Coke"
+  ],
+  "answer": 2,
+  "explanation": "The answer you're looking for is Lord Denning. The line reminds even the powerful that the law stands above them.",
+  "page": 213,
+  "difficulty": "Easy",
+  "source": "Past exam question",
+  "authorId": "lord-denning"
+ },
+ {
+  "id": "rq-073",
+  "topicId": "important-facts",
+  "question": "Who authored the statement 'The government is the best which governs least'?",
+  "options": [
+   "Herber Spencer",
+   "Harold Lasky",
+   "Henry David Thoreau",
+   "Alexander Pope"
+  ],
+  "answer": 2,
+  "explanation": "That's right: Henry David Thoreau. He believed government should interfere as little as possible.",
+  "page": 213,
+  "difficulty": "Medium",
+  "source": "Past exam question",
+  "authorId": "henry-david-thoreau"
+ },
+ {
+  "id": "rq-074",
+  "topicId": "figures-sound",
+  "question": "Apostrophe is an exclamatory addressing of an imaginary person or abstract idea. Which of the following is not an example of apostrophe?",
+  "options": [
+   "Death! be not proud",
+   "Roll on thou dark deep ocean",
+   "Where, O Death! the sting?",
+   "Is Science a Daughter of Art"
+  ],
+  "answer": 3,
+  "explanation": "Exactly — 'Is Science a Daughter of Art' is not apostrophe. The others directly address Death or the ocean as if they could hear.",
+  "page": 214,
+  "difficulty": "Hard",
+  "source": "Past exam question",
+  "authorId": null
+ }
+]

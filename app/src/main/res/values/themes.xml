@@ -1,10 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  ELit is a light-only design. forceDarkAllowed=false is the key fix:
+  without it, Android/Nothing OS "Force dark" algorithmically inverts this
+  light theme on dark-mode phones (white cards -> black, ink -> white),
+  which is exactly what the 2026-12-31 screenshot showed.
+  values-night/themes.xml repeats this identical light theme so the night
+  qualifier can never resolve to anything darker.
+-->
 <resources>
     <style name="Theme.ELit" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:forceDarkAllowed">false</item>
         <item name="android:windowBackground">#F3F3F5</item>
+        <item name="android:colorBackground">#F3F3F5</item>
         <item name="android:statusBarColor">#F3F3F5</item>
         <item name="android:navigationBarColor">#F3F3F5</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:textColorPrimary">#141414</item>
+        <item name="android:textColorSecondary">#8A8A93</item>
+        <item name="android:colorAccent">#9B8CF2</item>
     </style>
 </resources>

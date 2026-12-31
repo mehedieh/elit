@@ -1,0 +1,336 @@
+[
+ {
+  "id": "periods-overview",
+  "title": "Important Periods & Shorter Ages",
+  "period": "450-present",
+  "category": "Reference",
+  "intro": "Every period and shorter age on one map: Anglo-Norman to Georgian, with the names examiners love.",
+  "english": "Let's put the whole map in front of you first. English literature runs in eight big periods: Old English (450-1066, the Anglo-Saxon age), Middle English (1066-1500), Renaissance (1500-1660), Neoclassical (1660-1798), Romantic (1798-1832), Victorian (1832-1901), Modern (1901-1939) and Postmodern (1939-present).\n\nInside those sit the shorter ages that exams ask about. Middle English splits into Anglo-Norman (1066-1340), the Age of Chaucer (1340-1400) and the Dark or Barren Period (1400-1485/1500). The Renaissance splits into Preparation for Renaissance (1500-1558), Elizabethan (1558-1603), Jacobean (1603-1625), Caroline (1625-1649) and Commonwealth (1649-1660), with the Age of Shakespeare (1590-1616) and Puritan Period (1620-1660) running across them.\n\nThe Neoclassical age splits into Restoration (1660-1700, Age of Dryden), Augustan (1700-1745, Age of Pope) and Age of Sensibility (1745-1785/98, Age of Johnson, also called Age of Reason or Transition). Victorian shorter ages are the Pre-Raphaelites (1848-1860) and Aestheticism and Decadence (1880-1901); Modern shorter ages are Edwardian (1901-1910) and Georgian (1910-1936). Periods are named after kings, queens, famous writers or special features, so one age can carry several names — learn the pairs together.",
+  "bangla": "চলুন প্রথমে পুরো মানচিত্রটি সামনে রাখি। English literature-এর আটটি বড় যুগ: Old English (450-1066, Anglo-Saxon যুগ), Middle English (1066-1500), Renaissance (1500-1660), Neoclassical (1660-1798), Romantic (1798-1832), Victorian (1832-1901), Modern (1901-1939) এবং Postmodern (1939-present)।\n\nএগুলোর ভিতরে আছে ছোট ছোট যুগ, যেগুলো পরীক্ষায় বারবার আসে। Middle English ভাগ হয় Anglo-Norman (1066-1340), Age of Chaucer (1340-1400) এবং Dark বা Barren Period-এ (1400-1485/1500)। Renaissance ভাগ হয় Preparation for Renaissance (1500-1558), Elizabethan (1558-1603), Jacobean (1603-1625), Caroline (1625-1649) এবং Commonwealth-এ (1649-1660); পাশাপাশি চলে Age of Shakespeare (1590-1616) ও Puritan Period (1620-1660)।\n\nNeoclassical যুগের ভাগ Restoration (1660-1700, Age of Dryden), Augustan (1700-1745, Age of Pope) এবং Age of Sensibility (1745-1785/98, Age of Johnson; অন্য নাম Age of Reason বা Transition)। Victorian যুগের ছোট ভাগ Pre-Raphaelites (1848-1860) ও Aestheticism and Decadence (1880-1901); Modern যুগের ভাগ Edwardian (1901-1910) ও Georgian (1910-1936)। যুগের নাম হয় রাজা-রানি, বিখ্যাত লেখক বা যুগের বিশেষ বৈশিষ্ট্য থেকে, তাই এক যুগের একাধিক নাম থাকতে পারে — জোড়া মিলিয়ে শিখুন।",
+  "facts": [
+   "Eight big periods: Old English, Middle English, Renaissance, Neoclassical, Romantic, Victorian, Modern, Postmodern.",
+   "Anglo-Norman 1066-1340; Age of Chaucer 1340-1400; Dark/Barren 1400-1485/1500.",
+   "Age of Shakespeare 1590-1616; Puritan Period 1620-1660.",
+   "Restoration = Age of Dryden; Augustan = Age of Pope; Sensibility = Age of Johnson.",
+   "Pre-Raphaelites 1848-1860; Aestheticism and Decadence 1880-1901.",
+   "Edwardian 1901-1910; Georgian 1910-1936.",
+   "Periods are named after rulers, writers or special features."
+  ],
+  "authors": [
+   {
+    "name": "Geoffrey Chaucer",
+    "works": [],
+    "note": "Age of Chaucer, 1340-1400."
+   },
+   {
+    "name": "William Shakespeare",
+    "works": [],
+    "note": "Age of Shakespeare, 1590-1616."
+   },
+   {
+    "name": "John Dryden",
+    "works": [],
+    "note": "Restoration = Age of Dryden."
+   },
+   {
+    "name": "Alexander Pope",
+    "works": [],
+    "note": "Augustan = Age of Pope."
+   },
+   {
+    "name": "Samuel Johnson",
+    "works": [],
+    "note": "Sensibility = Age of Johnson."
+   }
+  ],
+  "examNotes": [
+   "Remember: learn every shorter age with its dates and its other name as one pair.",
+   "Exam tip: Age of Dryden, Age of Pope and Age of Johnson are asked directly."
+  ],
+  "confused": [
+   "Careful: Age of Sensibility is also called Age of Reason here; other books place Age of Reason differently.",
+   "Don't mix up: Edwardian (1901-1910) comes before Georgian (1910-1936)."
+  ],
+  "terms": [
+   "shorter ages",
+   "Anglo-Norman",
+   "Age of Chaucer",
+   "Puritan Period",
+   "Edwardian",
+   "Georgian"
+  ],
+  "pageStart": 10,
+  "pageEnd": 11,
+  "status": "Ready to learn"
+ },
+ {
+  "id": "nobel-prize-literature",
+  "title": "Nobel Prize in Literature Winners",
+  "period": "1901-2013",
+  "category": "Reference",
+  "intro": "The Nobel list to learn: Kipling to Alice Munro, with years and countries.",
+  "english": "Here is a list worth learning slowly: the Nobel Prize in Literature began in 1901. The first winner was Sully Prudhomme, and the first woman winner was Selma Lagerlof in 1909. Erik Axel Karlfeldt (1931) is the only posthumous winner.\n\nLearn the early names with years: Rudyard Kipling (1907), Rabindranath Tagore (1913), W. B. Yeats (1923), George Bernard Shaw (1925), Sinclair Lewis (1930), John Galsworthy (1932), Eugene O'Neill (1936) and Pearl S. Buck (1938). Then T. S. Eliot (1948), William Faulkner (1949), Bertrand Russell (1950), Winston Churchill (1953), Ernest Hemingway (1954), John Steinbeck (1962) and Samuel Beckett (1969).\n\nLater names: Patrick White (1973), Saul Bellow (1976), Isaac Bashevis Singer (1978), William Golding (1983), Wole Soyinka (1986), Joseph Brodsky (1987), Nadine Gordimer (1991), Derek Walcott (1992), Toni Morrison (1993), Seamus Heaney (1995), V. S. Naipaul (2001), J. M. Coetzee (2003), Harold Pinter (2005), Doris Lessing (2007) and Alice Munro (2013). Say each name with its year and country, and the list becomes a story instead of a burden.",
+  "bangla": "এই তালিকাটি ধীরে ধীরে শিখুন: Nobel Prize in Literature শুরু হয় 1901 সালে। প্রথম বিজয়ী Sully Prudhomme, আর প্রথম নারী বিজয়ী Selma Lagerlof (1909)। Erik Axel Karlfeldt (1931) একমাত্র মরণোত্তর বিজয়ী।\n\nশুরুর নামগুলো সালসহ শিখুন: Rudyard Kipling (1907), Rabindranath Tagore (1913), W. B. Yeats (1923), George Bernard Shaw (1925), Sinclair Lewis (1930), John Galsworthy (1932), Eugene O'Neill (1936) এবং Pearl S. Buck (1938)। তারপর T. S. Eliot (1948), William Faulkner (1949), Bertrand Russell (1950), Winston Churchill (1953), Ernest Hemingway (1954), John Steinbeck (1962) ও Samuel Beckett (1969)।\n\nপরের নামগুলো: Patrick White (1973), Saul Bellow (1976), Isaac Bashevis Singer (1978), William Golding (1983), Wole Soyinka (1986), Joseph Brodsky (1987), Nadine Gordimer (1991), Derek Walcott (1992), Toni Morrison (1993), Seamus Heaney (1995), V. S. Naipaul (2001), J. M. Coetzee (2003), Harold Pinter (2005), Doris Lessing (2007) এবং Alice Munro (2013)। প্রতিটি নাম সাল ও দেশসহ বললে তালিকাটি বোঝা নয়, গল্প হয়ে যাবে।",
+  "facts": [
+   "Nobel Prize in Literature began in 1901; first winner Sully Prudhomme.",
+   "First woman winner: Selma Lagerlof (1909).",
+   "Only posthumous winner: Erik Axel Karlfeldt (1931).",
+   "Rabindranath Tagore won in 1913; W. B. Yeats in 1923; G. B. Shaw in 1925.",
+   "Samuel Beckett won in 1969; Doris Lessing in 2007; Alice Munro in 2013."
+  ],
+  "authors": [
+   {
+    "name": "Rabindranath Tagore",
+    "works": [
+     "Gitanjali"
+    ],
+    "note": "Nobel 1913, India."
+   },
+   {
+    "name": "W. B. Yeats",
+    "works": [],
+    "note": "Nobel 1923, Ireland."
+   },
+   {
+    "name": "George Bernard Shaw",
+    "works": [],
+    "note": "Nobel 1925, Ireland."
+   },
+   {
+    "name": "T. S. Eliot",
+    "works": [
+     "The Waste Land"
+    ],
+    "note": "Nobel 1948, UK (born in the US)."
+   },
+   {
+    "name": "Samuel Beckett",
+    "works": [
+     "Waiting for Godot"
+    ],
+    "note": "Nobel 1969, Ireland."
+   },
+   {
+    "name": "Alice Munro",
+    "works": [],
+    "note": "Nobel 2013, Canada."
+   }
+  ],
+  "examNotes": [
+   "Remember: first winner, first woman winner and Tagore's year are the highest-yield facts.",
+   "Exam tip: learn name + year + country as one unit."
+  ],
+  "confused": [
+   "Careful: Winston Churchill won the Nobel Prize in Literature (1953), not a peace prize.",
+   "Don't mix up: Pearl S. Buck (1938) and Doris Lessing (2007) are different generations of women winners."
+  ],
+  "terms": [
+   "Nobel Prize",
+   "laureate",
+   "posthumous"
+  ],
+  "pageStart": 139,
+  "pageEnd": 140,
+  "status": "Ready to learn"
+ },
+ {
+  "id": "university-wits",
+  "title": "The University Wits",
+  "period": "1558-1603",
+  "category": "Authors",
+  "intro": "Marlowe, Kyd, Greene, Peele, Nashe, Lyly and Lodge: the young Oxford and Cambridge dramatists.",
+  "english": "Meet the University Wits: a group of young Elizabethan dramatists and pamphleteers who were scholars of Oxford and Cambridge universities. There are about seven of them, and exams love the list.\n\nChristopher Marlowe and Thomas Kyd lead the group: Marlowe with Doctor Faustus and Kyd with The Spanish Tragedy. Robert Greene wrote the comedy Friar Bacon. George Peele wrote The Old Wife's Tale and the Famous Chronicle of King Edward I. Thomas Nashe, called the greatest of English Elizabethan pamphleteers, wrote Summer's Last Will and Testament.\n\nJohn Lyly wrote the plays King Midas and The Woman in the Moon and the prose work The Anatomy of Wit. Thomas Lodge was a physician as well as a writer. Learn the seven names as one chant — Marlowe, Kyd, Greene, Peele, Nashe, Lyly, Lodge — and attach one work to each.",
+  "bangla": "চলুন University Wits-দের চিনি: এরা Elizabethan যুগের একদল তরুণ নাট্যকার ও পুস্তিকা-লেখক, যারা Oxford ও Cambridge University-র ছাত্র ছিলেন। তাঁরা প্রায় সাতজন, আর পরীক্ষায় এই তালিকাটি খুব প্রিয়।\n\nদলের সামনে Christopher Marlowe ও Thomas Kyd: Marlowe-এর Doctor Faustus আর Kyd-এর The Spanish Tragedy। Robert Greene লিখেছেন comedy Friar Bacon। George Peele লিখেছেন The Old Wife's Tale ও Famous Chronicle of King Edward I। Thomas Nashe, যাঁকে Elizabethan পুস্তিকা-লেখকদের মধ্যে শ্রেষ্ঠ বলা হয়, লিখেছেন Summer's Last Will and Testament।\n\nJohn Lyly লিখেছেন King Midas ও The Woman in the Moon নাটক এবং The Anatomy of Wit গদ্য। Thomas Lodge লেখক হওয়ার পাশাপাশি চিকিৎসক ছিলেন। সাতটি নাম একসঙ্গে ছন্দের মতো বলুন — Marlowe, Kyd, Greene, Peele, Nashe, Lyly, Lodge — আর প্রতিটির সঙ্গে একটি করে কাজ জুড়ে দিন।",
+  "facts": [
+   "University Wits: young Oxford and Cambridge dramatists and pamphleteers, about seven in number.",
+   "Marlowe: Doctor Faustus. Kyd: The Spanish Tragedy.",
+   "Greene: Friar Bacon. Peele: The Old Wife's Tale.",
+   "Nashe: Summer's Last Will and Testament; greatest Elizabethan pamphleteer.",
+   "Lyly: King Midas, The Woman in the Moon, The Anatomy of Wit. Lodge was a physician."
+  ],
+  "authors": [
+   {
+    "name": "Christopher Marlowe",
+    "works": [
+     "Doctor Faustus"
+    ],
+    "note": "University Wit."
+   },
+   {
+    "name": "Thomas Kyd",
+    "works": [
+     "The Spanish Tragedy"
+    ],
+    "note": "University Wit."
+   },
+   {
+    "name": "Robert Greene",
+    "works": [
+     "Friar Bacon and Friar Bungay"
+    ],
+    "note": "University Wit."
+   },
+   {
+    "name": "George Peele",
+    "works": [
+     "The Old Wife's Tale"
+    ],
+    "note": "University Wit."
+   },
+   {
+    "name": "Thomas Nashe",
+    "works": [
+     "Summer's Last Will and Testament"
+    ],
+    "note": "University Wit."
+   },
+   {
+    "name": "John Lyly",
+    "works": [
+     "King Midas",
+     "The Anatomy of Wit"
+    ],
+    "note": "University Wit."
+   },
+   {
+    "name": "Thomas Lodge",
+    "works": [],
+    "note": "University Wit and physician."
+   }
+  ],
+  "examNotes": [
+   "Remember: Shakespeare was not a University Wit; Marlowe and Kyd were.",
+   "Exam tip: who is / is not a University Wit is a favourite question."
+  ],
+  "confused": [
+   "Careful: Ben Jonson and Shakespeare are Elizabethan dramatists but not University Wits."
+  ],
+  "terms": [
+   "University Wits",
+   "pamphleteer",
+   "revenge tragedy"
+  ],
+  "pageStart": 44,
+  "pageEnd": 44,
+  "status": "Ready to learn"
+ },
+ {
+  "id": "famous-quotations",
+  "title": "Famous Quotations",
+  "period": "Quick quotes",
+  "category": "Reference",
+  "intro": "The lines examiners quote back at you: Bacon to Frost, Socrates to Kalam.",
+  "english": "Quotations are small doors into big names. Learn each line with its speaker and, where you can, its work. Bacon gives us 'Reading maketh a full man' and 'Revenge is a kind of wild justice'. Shakespeare gives us 'To be, or not to be', 'All that glitters is not gold' and 'All the world's a stage'.\n\nPoets are generous too: Donne's 'For God's sake, hold your tongue and let me love', Pope's 'A little learning is a dangerous thing', Gray's 'Where ignorance is bliss, 'tis folly to be wise', Wordsworth's 'Child is the father of man', Shelley's 'If winter comes, can spring be far behind?' and Keats's 'Beauty is truth, truth beauty'.\n\nFinish with the thinkers and leaders: Socrates' 'Know thyself' and 'An unexamined life is not worth living', Einstein's 'Imagination is more important than knowledge', Lincoln's 'government of the people, by the people, for the people', and Kalam's 'Dream is not that which you see while sleeping; it is something that will not let you sleep'. Read them aloud; a line you can say is a line you can answer with.",
+  "bangla": "উদ্ধৃতি হলো বড় নামের ছোট দরজা। প্রতিটি লাইন বক্তা আর সম্ভব হলে কাজের নামসহ শিখুন। Bacon দিয়েছেন 'Reading maketh a full man' ও 'Revenge is a kind of wild justice'। Shakespeare দিয়েছেন 'To be, or not to be', 'All that glitters is not gold' ও 'All the world's a stage'।\n\nকবিরাও কম যান না: Donne-এর 'For God's sake, hold your tongue and let me love', Pope-এর 'A little learning is a dangerous thing', Gray-এর 'Where ignorance is bliss, 'tis folly to be wise', Wordsworth-এর 'Child is the father of man', Shelley-এর 'If winter comes, can spring be far behind?' এবং Keats-এর 'Beauty is truth, truth beauty'।\n\nশেষ করুন চিন্তাবিদ ও নেতাদের দিয়ে: Socrates-এর 'Know thyself' ও 'An unexamined life is not worth living', Einstein-এর 'Imagination is more important than knowledge', Lincoln-এর 'government of the people, by the people, for the people' এবং Kalam-এর 'Dream is not that which you see while sleeping; it is something that will not let you sleep'। জোরে পড়ুন; যে লাইন বলতে পারবেন, সেই লাইন দিয়েই উত্তর দিতে পারবেন।",
+  "facts": [
+   "Bacon: Reading maketh a full man; conference a ready man; writing an exact man.",
+   "Shakespeare: To be, or not to be, that is the question (Hamlet).",
+   "Pope: A little learning is a dangerous thing; to err is human, to forgive divine.",
+   "Wordsworth: Child is the father of man. Shelley: If winter comes, can spring be far behind?",
+   "Socrates: Know thyself. Einstein: Imagination is more important than knowledge.",
+   "Kalam: Dream is not that which you see while sleeping; it is something that will not let you sleep."
+  ],
+  "authors": [
+   {
+    "name": "Francis Bacon",
+    "works": [
+     "Of Studies",
+     "Of Revenge"
+    ],
+    "note": "Essay quotations."
+   },
+   {
+    "name": "William Shakespeare",
+    "works": [
+     "Hamlet",
+     "The Merchant of Venice",
+     "As You Like It"
+    ],
+    "note": "Play quotations."
+   },
+   {
+    "name": "Socrates",
+    "works": [],
+    "note": "Know thyself."
+   },
+   {
+    "name": "A. P. J. Abdul Kalam",
+    "works": [
+     "Wings of Fire"
+    ],
+    "note": "Dream quotation."
+   }
+  ],
+  "examNotes": [
+   "Remember: learn line + speaker + work together; exams ask any one of the three.",
+   "Exam tip: Bacon, Shakespeare, Pope, Wordsworth and Socrates lines repeat most."
+  ],
+  "confused": [
+   "Careful: 'A little learning is a dangerous thing' is Pope, not Gray; 'Where ignorance is bliss' is Gray.",
+   "Don't mix up: Donne's 'The Sun Rising' is a poem; Hemingway's 'The Sun Also Rises' is a novel."
+  ],
+  "terms": [
+   "quotation",
+   "soliloquy",
+   "aphorism"
+  ],
+  "pageStart": 191,
+  "pageEnd": 192,
+  "status": "Ready to learn"
+ },
+ {
+  "id": "shakespeare-plays",
+  "title": "Shakespeare's Plays & Poems in Detail",
+  "period": "1564-1616",
+  "category": "Authors",
+  "intro": "Tragedies, comedies, problem plays, histories, sonnets and poems — the full shelf, sorted.",
+  "english": "Let's sort Shakespeare's shelf. He wrote four kinds of play: tragedy, comedy, tragi-comedy or problem play, and historical play — 37 plays in all, plus 154 sonnets and long narrative poems. Each play has five acts and is mostly in iambic pentameter.\n\nProblem plays first: The Merchant of Venice (Antonio, Shylock, Portia), All's Well That Ends Well and Measure for Measure, which is neither pure tragedy nor fair comedy. Tragedies: Hamlet (1602), Macbeth, Othello, King Lear, Julius Caesar, Romeo and Juliet, Antony and Cleopatra, Titus Andronicus and the unfinished Timon of Athens. Histories include King John and the King Henry and King Richard plays.\n\nComedies: As You Like It, The Comedy of Errors, Twelfth Night, The Taming of the Shrew, A Midsummer Night's Dream, The Tempest — his swan song — plus The Two Gentleman of Verona, The Merry Wives of Windsor, The Winter's Tale, Cymbeline, Pericles, The Two Noble Kinsmen, Troilus and Cressida, Much Ado About Nothing and Love's Labour's Lost. Poems to name: Venus and Adonis, The Rape of Lucrece, The Passionate Pilgrim, The Phoenix and the Turtle and A Lover's Complaint. His sonnet form is three quatrains and a couplet: abab, cdcd, efef, gg.",
+  "bangla": "চলুন Shakespeare-এর তাকটি গুছিয়ে নিই। তিনি চার ধরনের নাটক লিখেছেন: tragedy, comedy, tragi-comedy বা problem play এবং historical play — সব মিলিয়ে 37টি নাটক, সঙ্গে 154টি sonnet ও দীর্ঘ আখ্যান-কবিতা। প্রতিটি নাটকে পাঁচটি act, আর বেশিরভাগই iambic pentameter-এ লেখা।\n\nআগে problem play: The Merchant of Venice (Antonio, Shylock, Portia), All's Well That Ends Well এবং Measure for Measure, যা খাঁটি tragedy-ও নয়, comedy-ও নয়। Tragedy: Hamlet (1602), Macbeth, Othello, King Lear, Julius Caesar, Romeo and Juliet, Antony and Cleopatra, Titus Andronicus এবং অসমাপ্ত Timon of Athens। History নাটকের মধ্যে King John ও King Henry এবং King Richard-এর নাটকগুলো।\n\nComedy: As You Like It, The Comedy of Errors, Twelfth Night, The Taming of the Shrew, A Midsummer Night's Dream, The Tempest — তাঁর swan song — সঙ্গে The Two Gentleman of Verona, The Merry Wives of Windsor, The Winter's Tale, Cymbeline, Pericles, The Two Noble Kinsmen, Troilus and Cressida, Much Ado About Nothing ও Love's Labour's Lost। কবিতার নাম: Venus and Adonis, The Rape of Lucrece, The Passionate Pilgrim, The Phoenix and the Turtle ও A Lover's Complaint। তাঁর sonnet-এর গঠন তিনটি quatrain ও একটি couplet: abab, cdcd, efef, gg।",
+  "facts": [
+   "Four kinds of play: tragedy, comedy, tragi-comedy/problem play, historical play.",
+   "37 plays, 154 sonnets, 2 long narrative poems; five acts per play.",
+   "Problem plays: The Merchant of Venice, All's Well That Ends Well, Measure for Measure.",
+   "The Tempest is called Shakespeare's swan song (last work).",
+   "Timon of Athens is unfinished; Love's Labour's Won and The History of Cardenio are lost plays.",
+   "Shakespearean sonnet: three quatrains and a couplet, abab cdcd efef gg."
+  ],
+  "authors": [
+   {
+    "name": "William Shakespeare",
+    "works": [
+     "Hamlet",
+     "Macbeth",
+     "Othello",
+     "King Lear",
+     "The Merchant of Venice",
+     "As You Like It",
+     "Twelfth Night",
+     "The Tempest",
+     "Venus and Adonis",
+     "Sonnets (154)"
+    ],
+    "note": "Bard of Avon; poet of human nature."
+   }
+  ],
+  "examNotes": [
+   "Remember: sort every play title into tragedy, comedy, problem play or history.",
+   "Exam tip: The Merchant of Venice as problem play and The Tempest as swan song are favourite traps."
+  ],
+  "confused": [
+   "Careful: The Winter's Tale and Cymbeline are romance comedies with tragi-comedy colouring.",
+   "Don't mix up: Antony and Cleopatra is Shakespeare; Caesar and Cleopatra is G. B. Shaw."
+  ],
+  "terms": [
+   "tragedy",
+   "comedy",
+   "problem play",
+   "history play",
+   "soliloquy",
+   "aside",
+   "sonnet"
+  ],
+  "pageStart": 35,
+  "pageEnd": 43,
+  "status": "Ready to learn"
+ }
+]

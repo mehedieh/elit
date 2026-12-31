@@ -15,12 +15,18 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.selection.LocalTextSelectionColors
+import androidx.compose.foundation.text.selection.TextSelectionColors
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.Typography
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -75,6 +81,9 @@ val Pastels = listOf(C.Lavender, C.MintChip, C.YellowChip, C.PinkChip)
 
 fun pastelFor(index: Int): Color = Pastels[((index % Pastels.size) + Pastels.size) % Pastels.size]
 
+/** Thousands-safe count label: 534 -> "534", 1234 -> "1,234". */
+fun formatCount(n: Int): String = String.format(java.util.Locale.US, "%,d", n)
+
 /** Hind Siliguri covers Latin + Bangla conjuncts; bundled for offline use. */
 val ElitFont = FontFamily(
     Font(R.font.hind_siliguri_regular, FontWeight.Normal),
@@ -85,31 +94,86 @@ val ElitFont = FontFamily(
 
 val DisplayFont = FontFamily(Font(R.font.inter, FontWeight.Bold))
 
+/**
+ * Light-only theme. NEVER dark, NEVER dynamic: the scheme is pinned to the
+ * pastel design so a dark-mode phone renders exactly the light mock.
+ * Every Material colour role is set explicitly (not just background/surface)
+ * so Material defaults that read other roles — Switch, Slider, dialogs,
+ * bottom sheets, menus, text-field indicators, ripples, selection handles —
+ * can never fall back to a dark or system-derived value. The OS-level
+ * Force-dark inversion is disabled separately (themes.xml + MainActivity).
+ */
 @Composable
 fun ElitTheme(content: @Composable () -> Unit) {
     val scheme = lightColorScheme(
-        background = C.Bg,
-        surface = C.Panel,
-        onBackground = C.Text,
-        onSurface = C.Text,
         primary = C.Purple,
         onPrimary = Color.White,
-        secondary = C.Secondary,
-        outline = C.Border
+        primaryContainer = C.Lavender,
+        onPrimaryContainer = C.Ink,
+        inversePrimary = C.Lavender,
+        secondary = Color(0xFF6C5BD8),
+        onSecondary = Color.White,
+        secondaryContainer = C.LavenderSoft,
+        onSecondaryContainer = C.Ink,
+        tertiary = C.GreenDark,
+        onTertiary = Color.White,
+        tertiaryContainer = C.MintChip,
+        onTertiaryContainer = C.Ink,
+        background = C.Bg,
+        onBackground = C.Text,
+        surface = C.Panel,
+        onSurface = C.Text,
+        surfaceVariant = C.Panel2,
+        onSurfaceVariant = C.Secondary,
+        surfaceTint = C.Panel,
+        inverseSurface = C.Ink,
+        inverseOnSurface = Color.White,
+        error = C.RedSoft,
+        onError = Color.White,
+        errorContainer = C.PinkChip,
+        onErrorContainer = C.Ink,
+        outline = C.Border,
+        outlineVariant = C.Divider,
+        scrim = Color(0xFF141414),
+        surfaceBright = C.Panel,
+        surfaceDim = C.Panel2,
+        surfaceContainerLowest = C.Panel,
+        surfaceContainerLow = C.Panel,
+        surfaceContainer = C.Panel,
+        surfaceContainerHigh = C.Panel2,
+        surfaceContainerHighest = C.Track
     )
+    val ink = TextStyle(fontFamily = ElitFont, color = C.Text)
     val type = Typography(
-        bodyLarge = TextStyle(fontFamily = ElitFont, fontSize = 16.sp, lineHeight = 24.sp),
-        bodyMedium = TextStyle(fontFamily = ElitFont, fontSize = 14.sp, lineHeight = 21.sp),
-        titleLarge = TextStyle(
-            fontFamily = ElitFont, fontSize = 22.sp,
-            fontWeight = FontWeight.Bold, lineHeight = 28.sp
-        ),
-        titleMedium = TextStyle(
-            fontFamily = ElitFont, fontSize = 17.sp,
-            fontWeight = FontWeight.SemiBold, lineHeight = 23.sp
-        )
+        displayLarge = ink.copy(fontSize = 34.sp, fontWeight = FontWeight.Bold, lineHeight = 40.sp),
+        displayMedium = ink.copy(fontSize = 30.sp, fontWeight = FontWeight.Bold, lineHeight = 36.sp),
+        displaySmall = ink.copy(fontSize = 26.sp, fontWeight = FontWeight.Bold, lineHeight = 32.sp),
+        headlineLarge = ink.copy(fontSize = 26.sp, fontWeight = FontWeight.Bold, lineHeight = 32.sp),
+        headlineMedium = ink.copy(fontSize = 22.sp, fontWeight = FontWeight.Bold, lineHeight = 28.sp),
+        headlineSmall = ink.copy(fontSize = 19.sp, fontWeight = FontWeight.Bold, lineHeight = 25.sp),
+        titleLarge = ink.copy(fontSize = 22.sp, fontWeight = FontWeight.Bold, lineHeight = 28.sp),
+        titleMedium = ink.copy(fontSize = 17.sp, fontWeight = FontWeight.SemiBold, lineHeight = 23.sp),
+        titleSmall = ink.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold, lineHeight = 20.sp),
+        bodyLarge = ink.copy(fontSize = 16.sp, lineHeight = 24.sp),
+        bodyMedium = ink.copy(fontSize = 14.sp, lineHeight = 21.sp),
+        bodySmall = ink.copy(fontSize = 12.sp, lineHeight = 17.sp),
+        labelLarge = ink.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, lineHeight = 19.sp),
+        labelMedium = ink.copy(fontSize = 12.sp, fontWeight = FontWeight.SemiBold, lineHeight = 16.sp),
+        labelSmall = ink.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold, lineHeight = 15.sp)
     )
-    MaterialTheme(colorScheme = scheme, typography = type, content = content)
+    MaterialTheme(colorScheme = scheme, typography = type) {
+        CompositionLocalProvider(
+            LocalContentColor provides C.Text,
+            LocalTextStyle provides ink.copy(fontSize = 14.sp, lineHeight = 21.sp),
+            LocalTextSelectionColors provides TextSelectionColors(
+                handleColor = C.Purple,
+                backgroundColor = C.Lavender.copy(alpha = 0.55f)
+            )
+        ) {
+            // Opaque light canvas under everything, dialogs included.
+            Box(Modifier.fillMaxSize().background(C.Bg)) { content() }
+        }
+    }
 }
 
 @Composable
@@ -174,22 +238,28 @@ fun PillButton(
     primary: Boolean = false,
     selected: Boolean = false,
     accent: Boolean = false,
+    enabled: Boolean = true,
     onClick: () -> Unit
 ) {
     val filled = primary || selected
     val bg = when {
+        !enabled -> C.Track
         accent -> C.Purple
         filled -> C.Ink
         else -> C.Panel
     }
-    val fg = if (accent || filled) Color.White else C.Text
+    val fg = when {
+        !enabled -> C.Tertiary
+        accent || filled -> Color.White
+        else -> C.Text
+    }
     Box(
         modifier = modifier
-            .shadow(if (accent || filled) 4.dp else 2.dp, RoundedCornerShape(50))
+            .shadow(if (enabled && (accent || filled)) 4.dp else 2.dp, RoundedCornerShape(50))
             .clip(RoundedCornerShape(50))
             .background(bg)
-            .border(1.dp, if (accent || filled) bg else C.Border, RoundedCornerShape(50))
-            .clickable { onClick() }
+            .border(1.dp, if (enabled && (accent || filled)) bg else C.Border, RoundedCornerShape(50))
+            .clickable(enabled = enabled) { onClick() }
             .padding(horizontal = 20.dp, vertical = 13.dp),
         contentAlignment = Alignment.Center
     ) {

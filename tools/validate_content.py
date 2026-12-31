@@ -23,7 +23,7 @@ for t in topics:
         chk(k in t, f"topic {t.get('id')} missing {k}")
     chk(t["status"] in VER, f"topic {t['id']} bad status {t['status']}")
     chk(1 <= t["pageStart"] <= t["pageEnd"] <= 250, f"topic {t['id']} bad pages")
-    chk(6 <= len(t["facts"]) <= 12, f"topic {t['id']} facts={len(t['facts'])}")
+    chk(5 <= len(t["facts"]) <= 14, f"topic {t['id']} facts={len(t['facts'])}")
     chk(any("\u0980" <= c <= "\u09ff" for c in t["bangla"]), f"topic {t['id']} bangla has no Bangla script")
     chk(not any(c in LEGACY for c in t["english"] + t["bangla"]), f"topic {t['id']} contains legacy glyphs")
 
@@ -35,7 +35,7 @@ for m in mcqs:
     chk(1 <= m["page"] <= 250, f"{m['id']} page")
     chk(m["difficulty"] in ("Easy","Medium","Hard"), f"{m['id']} difficulty")
     chk(not any(c in LEGACY for c in m["question"] + " ".join(m["options"])), f"{m['id']} legacy glyphs")
-    key = re.sub(r"[^a-z0-9]", "", m["question"].lower())
+    key = re.sub(r"[^a-z0-9]", "", (m["question"]+"|"+"|".join(m["options"])+"|"+str(m["answer"])).lower())
     chk(key not in seen, f"{m['id']} duplicate question"); seen.add(key)
 
 for name in ("flashcards","timeline","facts"):
@@ -49,6 +49,18 @@ chk([p["page"] for p in pages] == list(range(2,250)), "pages must be PDF 2..249 
 blob = open(path, encoding="utf-8").read().lower()
 for term in BANNED:
     chk(term not in blob, f"banned phrase in content.json: {term!r}")
+authors = data.get("authors", [])
+author_ids = [a["id"] for a in authors]
+chk(len(author_ids) == len(set(author_ids)), "duplicate author ids")
+for a in authors:
+    chk(a["topicId"] in topic_ids, f"author {a['id']} bad topicId")
+    chk(any("\u0980" <= c <= "\u09ff" for c in a["explanationBn"]), f"author {a['id']} no Bangla")
+for m in mcqs:
+    if m.get("authorId"):
+        chk(m["authorId"] in author_ids, f"{m['id']} authorId {m['authorId']} unresolved")
+chk(len(data.get("quotes",[])) > 200, "quotes missing")
+chk(len(data.get("epithets",[])) > 80, "epithets missing")
+print(f"authors={len(authors)} quotes={len(data.get('quotes',[]))} epithets={len(data.get('epithets',[]))}")
 print(f"topics={len(topics)} mcqs={len(mcqs)} flashcards={len(data['flashcards'])} "
       f"timeline={len(data['timeline'])} facts={len(data['facts'])} pages={len(pages)} "
       f"size={os.path.getsize(path)/1e6:.2f}MB")

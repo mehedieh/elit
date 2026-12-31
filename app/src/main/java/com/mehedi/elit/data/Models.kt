@@ -5,6 +5,43 @@ import org.json.JSONObject
 
 data class AuthorInfo(val name: String, val works: List<String>, val note: String)
 
+/** One major work in the author directory. Year may be "" when unknown. */
+data class AuthorWork(val title: String, val year: String)
+
+/**
+ * Full author-directory entry (top-level "authors" array in content.json).
+ * Schema: {id,name,dates,period,nationality,works:[{title,year}],
+ * facts:[str],explanationEn,explanationBn,topicId}. All fields tolerant:
+ * the array may be absent entirely until content integration lands.
+ */
+data class Author(
+    val id: String,
+    val name: String,
+    val dates: String,
+    val period: String,
+    val nationality: String,
+    val works: List<AuthorWork>,
+    val facts: List<String>,
+    val explanationEn: String,
+    val explanationBn: String,
+    val topicId: String?
+)
+
+/** Optional reference extras; parsed tolerantly, absent = empty. */
+data class QuoteItem(
+    val text: String,
+    val author: String,
+    val authorId: String?,
+    val work: String
+)
+
+data class EpithetItem(
+    val epithet: String,
+    val person: String,
+    val authorId: String?,
+    val detail: String
+)
+
 data class Topic(
     val id: String,
     val title: String,
@@ -32,7 +69,9 @@ data class Mcq(
     val explanation: String,
     val page: Int,
     val difficulty: String,
-    val source: String
+    val source: String,
+    /** Directory author this question is about, when linked. Null = unlinked. */
+    val authorId: String? = null
 ) {
     fun isCorrect(selected: Int): Boolean = selected == answer
 }
@@ -62,13 +101,66 @@ data class Content(
     val flashcards: List<Flashcard>,
     val timeline: List<TimelineEntry>,
     val facts: List<FactItem>,
-    val pages: List<PageText>
+    val pages: List<PageText>,
+    val authors: List<Author> = emptyList(),
+    val quotes: List<QuoteItem> = emptyList(),
+    val epithets: List<EpithetItem> = emptyList()
 ) {
     fun topic(id: String): Topic? = topics.firstOrNull { it.id == id }
     fun mcqsForTopic(id: String): List<Mcq> = mcqs.filter { it.topicId == id }
     fun pageText(page: Int): PageText? = pages.firstOrNull { it.page == page }
+    fun author(id: String): Author? = directoryAuthors().firstOrNull { it.id == id }
+    fun mcqsForAuthor(id: String): List<Mcq> = mcqs.filter { it.authorId == id }
+
+    /**
+     * The author directory to show. Uses the integrated "authors" array when
+     * present; before that integration (or if it is empty) it derives a
+     * directory from the per-topic author lists so the Authors tab is never
+     * a dead end. Derived entries merge repeat names across topics and keep
+     * first-appearance (roughly chronological) order.
+     */
+    fun directoryAuthors(): List<Author> {
+        if (authors.isNotEmpty()) return authors
+        val byKey = LinkedHashMap<String, Author>()
+        for (topic in topics) {
+            for (info in topic.authors) {
+                val name = info.name.trim()
+                if (name.isEmpty()) continue
+                val key = name.lowercase()
+                val existing = byKey[key]
+                val works = info.works.map { AuthorWork(it, "") }
+                byKey[key] = if (existing == null) {
+                    Author(
+                        id = slugify(name),
+                        name = name,
+                        dates = "",
+                        period = topic.period,
+                        nationality = "",
+                        works = works,
+                        facts = if (info.note.isBlank()) emptyList() else listOf(info.note),
+                        explanationEn = "",
+                        explanationBn = "",
+                        topicId = topic.id
+                    )
+                } else {
+                    existing.copy(
+                        works = (existing.works + works).distinctBy { it.title.lowercase() },
+                        facts = (existing.facts +
+                            (if (info.note.isBlank()) emptyList() else listOf(info.note))).distinct()
+                    )
+                }
+            }
+        }
+        return byKey.values.toList()
+    }
 
     companion object {
+        fun slugify(name: String): String =
+            name.lowercase()
+                .replace(Regex("[^a-z0-9]+"), "-")
+                .trim('-')
+                .ifEmpty { "author" }
+
         val EMPTY = Content(
             title = "ELit — English Literature",
             author = "",
@@ -102,7 +194,10 @@ object ContentParser {
             flashcards = parseFlashcards(root.optJSONArray("flashcards")),
             timeline = parseTimeline(root.optJSONArray("timeline")),
             facts = parseFacts(root.optJSONArray("facts")),
-            pages = parsePages(root.optJSONArray("pages"))
+            pages = parsePages(root.optJSONArray("pages")),
+            authors = parseAuthors(root.optJSONArray("authors")),
+            quotes = parseQuotes(root.optJSONArray("quotes")),
+            epithets = parseEpithets(root.optJSONArray("epithets"))
         )
     }
 
@@ -110,6 +205,108 @@ object ContentParser {
         if (arr == null) return emptyList()
         val out = ArrayList<String>(arr.length())
         for (i in 0 until arr.length()) out.add(arr.optString(i))
+        return out
+    }
+
+    /** optString that treats JSON null / "null" / numbers gracefully. */
+    private fun clean(o: JSONObject, key: String): String {
+        if (!o.has(key) || o.isNull(key)) return ""
+        val v = o.opt(key) ?: return ""
+        val text = v.toString().trim()
+        return if (text == "null") "" else text
+    }
+
+    private fun cleanOrNull(o: JSONObject, key: String): String? =
+        clean(o, key).ifEmpty { null }
+
+    private fun firstClean(o: JSONObject, vararg keys: String): String {
+        for (k in keys) {
+            val v = clean(o, k)
+            if (v.isNotEmpty()) return v
+        }
+        return ""
+    }
+
+    private fun parseAuthors(arr: JSONArray?): List<Author> {
+        if (arr == null) return emptyList()
+        val out = ArrayList<Author>(arr.length())
+        for (i in 0 until arr.length()) {
+            val o = arr.optJSONObject(i) ?: continue
+            val name = clean(o, "name")
+            if (name.isEmpty()) continue
+            val works = ArrayList<AuthorWork>()
+            val wArr = o.optJSONArray("works")
+            if (wArr != null) {
+                for (j in 0 until wArr.length()) {
+                    val w = wArr.optJSONObject(j)
+                    if (w != null) {
+                        val title = firstClean(w, "title", "name")
+                        if (title.isNotEmpty()) {
+                            // year may arrive as a number (1603) or text ("c. 1603")
+                            works.add(AuthorWork(title, clean(w, "year")))
+                        }
+                    } else {
+                        val title = wArr.optString(j).trim()
+                        if (title.isNotEmpty() && title != "null") {
+                            works.add(AuthorWork(title, ""))
+                        }
+                    }
+                }
+            }
+            out.add(
+                Author(
+                    id = clean(o, "id").ifEmpty { Content.slugify(name) },
+                    name = name,
+                    dates = clean(o, "dates"),
+                    period = clean(o, "period"),
+                    nationality = clean(o, "nationality"),
+                    works = works,
+                    facts = strings(o.optJSONArray("facts")).filter { it.isNotBlank() },
+                    explanationEn = firstClean(o, "explanationEn", "english", "explanation"),
+                    explanationBn = firstClean(o, "explanationBn", "bangla"),
+                    topicId = cleanOrNull(o, "topicId")
+                )
+            )
+        }
+        return out
+    }
+
+    private fun parseQuotes(arr: JSONArray?): List<QuoteItem> {
+        if (arr == null) return emptyList()
+        val out = ArrayList<QuoteItem>(arr.length())
+        for (i in 0 until arr.length()) {
+            val o = arr.optJSONObject(i) ?: continue
+            val text = firstClean(o, "text", "quote", "quotation")
+            if (text.isEmpty()) continue
+            out.add(
+                QuoteItem(
+                    text = text,
+                    author = firstClean(o, "author", "authorName", "name", "person"),
+                    authorId = cleanOrNull(o, "authorId"),
+                    work = firstClean(o, "work", "source", "title")
+                )
+            )
+        }
+        return out
+    }
+
+    private fun parseEpithets(arr: JSONArray?): List<EpithetItem> {
+        if (arr == null) return emptyList()
+        val out = ArrayList<EpithetItem>(arr.length())
+        for (i in 0 until arr.length()) {
+            val o = arr.optJSONObject(i) ?: continue
+            val epithet = firstClean(o, "epithet", "title", "text")
+            val person = firstClean(o, "person", "author", "authorName", "name")
+            if (epithet.isEmpty() && person.isEmpty()) continue
+            out.add(
+                EpithetItem(
+                    epithet = epithet,
+                    person = person,
+                    authorId = cleanOrNull(o, "authorId"),
+                    detail = firstClean(o, "detail", "note", "explanation")
+                )
+            )
+        }
         return out
     }
 
@@ -174,7 +371,8 @@ object ContentParser {
                     explanation = o.optString("explanation"),
                     page = o.optInt("page"),
                     difficulty = o.optString("difficulty", "Medium"),
-                    source = o.optString("source")
+                    source = o.optString("source"),
+                    authorId = cleanOrNull(o, "authorId")
                 )
             )
         }

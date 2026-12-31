@@ -90,5 +90,57 @@ class QuizLogicTest {
         assertEquals(1, content.timeline.size)
         assertEquals(1, content.facts.size)
         assertEquals("hello", content.pageText(2)?.text)
+        // No top-level authors/quotes/epithets yet: tolerant, directory derived.
+        assertTrue(content.authors.isEmpty())
+        assertTrue(content.quotes.isEmpty())
+        assertTrue(content.epithets.isEmpty())
+        assertEquals(null, content.mcqs[0].authorId)
+        assertEquals(listOf("Wordsworth"), content.directoryAuthors().map { it.name })
+        assertEquals("wordsworth", content.directoryAuthors()[0].id)
+    }
+
+    @Test
+    fun contentParserReadsAuthorDirectoryAndReferenceExtras() {
+        val json = """
+            {
+              "meta": {"title": "ELit"},
+              "topics": [],
+              "authors": [{
+                "id": "william-shakespeare", "name": "William Shakespeare",
+                "dates": "1564-1616", "period": "Elizabethan",
+                "nationality": "English",
+                "works": [{"title": "Hamlet", "year": 1603},
+                          {"title": "Macbeth", "year": "c. 1606"}, "Othello"],
+                "facts": ["Wrote 37 plays"],
+                "explanationEn": "Friendly English.",
+                "explanationBn": "বাংলা।",
+                "topicId": "shakespeare"
+              }, {"name": "John Milton", "topicId": null}],
+              "quotes": [{"text": "To be, or not to be", "author": "William Shakespeare",
+                          "authorId": "william-shakespeare", "work": "Hamlet"}],
+              "epithets": [{"epithet": "Father of English Poetry",
+                            "person": "Geoffrey Chaucer", "authorId": "geoffrey-chaucer"}],
+              "mcqs": [{
+                "id": "q1", "topicId": "shakespeare", "authorId": "william-shakespeare",
+                "question": "Who wrote Hamlet?", "options": ["a", "b", "c", "d"],
+                "answer": 0, "explanation": "x", "page": 60,
+                "difficulty": "Easy", "source": "s"
+              }]
+            }
+        """.trimIndent()
+        val content = ContentParser.parse(json)
+        assertEquals(2, content.authors.size)
+        val shakespeare = content.author("william-shakespeare")
+        assertEquals("1564-1616", shakespeare?.dates)
+        assertEquals("1603", shakespeare?.works?.get(0)?.year)
+        assertEquals("c. 1606", shakespeare?.works?.get(1)?.year)
+        assertEquals("Othello", shakespeare?.works?.get(2)?.title)
+        assertEquals("shakespeare", shakespeare?.topicId)
+        // Missing id slugified, JSON-null topicId stays null.
+        assertEquals("john-milton", content.authors[1].id)
+        assertEquals(null, content.authors[1].topicId)
+        assertEquals(1, content.mcqsForAuthor("william-shakespeare").size)
+        assertEquals("Hamlet", content.quotes[0].work)
+        assertEquals("Geoffrey Chaucer", content.epithets[0].person)
     }
 }

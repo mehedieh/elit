@@ -61,7 +61,7 @@ fun QuizHubScreen(vm: AppViewModel, nav: NavController) {
     ) {
         item {
             Spacer(Modifier.height(14.dp))
-            ScreenHeader("MCQ Practice", "${content.mcqs.size} previous questions · instant explanations")
+            ScreenHeader("MCQ Practice", "${formatCount(content.mcqs.size)} previous questions · instant explanations")
         }
         item {
             Panel(
@@ -231,6 +231,7 @@ fun QuizSessionScreen(vm: AppViewModel, nav: NavController, mode: String, topicI
         "daily" -> "Daily practice"
         "revision" -> "Revision"
         "topic" -> content.topic(topicId)?.title ?: "Topic practice"
+        "author" -> content.author(topicId)?.name ?: "Author practice"
         else -> "Practice"
     }
 
@@ -261,10 +262,18 @@ fun QuizSessionScreen(vm: AppViewModel, nav: NavController, mode: String, topicI
         }
         if (questions.isEmpty()) {
             EmptyState(
-                if (mode == "revision") "No wrong answers to revise" else "No questions here",
-                if (mode == "revision")
-                    "Answer some questions first — anything you get wrong will collect here for retry."
-                else "This set has no questions in the bundled content."
+                when (mode) {
+                    "revision" -> "No wrong answers to revise"
+                    "author" -> "No linked MCQs yet"
+                    else -> "No questions here"
+                },
+                when (mode) {
+                    "revision" ->
+                        "Answer some questions first — anything you get wrong will collect here for retry."
+                    "author" ->
+                        "No questions are linked to this author yet. Topic practice covers this period."
+                    else -> "This set has no questions in the bundled content."
+                }
             )
             Spacer(Modifier.height(14.dp))
             PillButton("Back to MCQ Practice", primary = true) { nav.popBackStack() }
@@ -537,7 +546,7 @@ fun FlashcardsScreen(vm: AppViewModel, nav: NavController) {
         Spacer(Modifier.height(12.dp))
         ScreenHeader(
             "Flashcards",
-            "${content.flashcards.size} cards · ${known.size} known",
+            "${formatCount(content.flashcards.size)} cards · ${known.size} known",
             onBack = { nav.popBackStack() }
         ) {
             CircleButton("⟳") { shuffleSeed++; flipped = false }
@@ -679,7 +688,7 @@ fun RevisionScreen(vm: AppViewModel, nav: NavController) {
             ) { nav.navigate("quizSession/revision/all") }
         }
         item {
-            ModePanel("▤", C.MintChip, "Flashcards", "${content.flashcards.size} cards · tap to flip") {
+            ModePanel("▤", C.MintChip, "Flashcards", "${formatCount(content.flashcards.size)} cards · tap to flip") {
                 nav.navigate("flashcards")
             }
         }

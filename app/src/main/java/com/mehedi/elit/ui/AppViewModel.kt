@@ -98,6 +98,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val all = content.value.mcqs
         return when (mode) {
             "topic" -> all.filter { it.topicId == topicId }.shuffled()
+            // Author practice: route reuses quizSession/author/{authorId},
+            // so the second segment carries the author id here.
+            "author" -> all.filter { it.authorId == topicId }.shuffled()
             "exam" -> all.shuffled().take(prefs.value.examCount)
             "daily" -> QuizLogic.dailyQuestions(
                 all,

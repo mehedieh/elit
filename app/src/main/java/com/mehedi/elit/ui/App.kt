@@ -75,7 +75,9 @@ fun ElitApp(vm: AppViewModel = viewModel()) {
     val nav = rememberNavController()
     val backStack by nav.currentBackStackEntryAsState()
     val currentRoute = backStack?.destination?.route ?: "home"
-    val showTabs = TABS.any { it.route == currentRoute }
+    // The author directory is the Library Authors tab, so it keeps the tab bar.
+    val showTabs = TABS.any { it.route == currentRoute } || currentRoute == "authors"
+    val navRoute = if (currentRoute == "authors") "library" else currentRoute
 
     Column(
         Modifier
@@ -87,6 +89,7 @@ fun ElitApp(vm: AppViewModel = viewModel()) {
             NavHost(navController = nav, startDestination = "home") {
                 composable("home") { HomeScreen(vm, nav) }
                 composable("library") { LibraryScreen(vm, nav) }
+                composable("authors") { LibraryScreen(vm, nav, initialTab = "Authors") }
                 composable("quiz") { QuizHubScreen(vm, nav) }
                 composable("revision") { RevisionScreen(vm, nav) }
                 composable("settings") { SettingsScreen(vm, nav) }
@@ -95,6 +98,12 @@ fun ElitApp(vm: AppViewModel = viewModel()) {
                     arguments = listOf(navArgument("topicId") { type = NavType.StringType })
                 ) { entry ->
                     TopicScreen(vm, nav, entry.arguments?.getString("topicId") ?: "")
+                }
+                composable(
+                    "author/{authorId}",
+                    arguments = listOf(navArgument("authorId") { type = NavType.StringType })
+                ) { entry ->
+                    AuthorScreen(vm, nav, entry.arguments?.getString("authorId") ?: "")
                 }
                 composable(
                     "quizSession/{mode}/{topicId}",
@@ -132,7 +141,7 @@ fun ElitApp(vm: AppViewModel = viewModel()) {
         }
         if (showTabs) {
             PremiumBottomNav(
-                currentRoute = currentRoute,
+                currentRoute = navRoute,
                 onSelect = { tab ->
                     nav.navigate(tab.route) {
                         popUpTo("home") { saveState = true }

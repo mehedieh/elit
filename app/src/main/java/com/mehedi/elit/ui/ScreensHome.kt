@@ -1,5 +1,6 @@
 package com.mehedi.elit.ui
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -72,6 +73,7 @@ fun HomeScreen(vm: AppViewModel, nav: NavController) {
     val categories = remember(content) {
         listOf("All") + content.topics.map { it.category }.distinct()
     }
+    val authorCount = remember(content) { content.directoryAuthors().size }
     var category by remember { mutableStateOf("All") }
     val shownTopics = if (category == "All") content.topics.take(6)
     else content.topics.filter { it.category == category }
@@ -116,7 +118,9 @@ fun HomeScreen(vm: AppViewModel, nav: NavController) {
                 fontSize = 32.sp, fontWeight = FontWeight.Bold, lineHeight = 37.sp
             )
             Text(
-                "Topics, questions and flashcards — all offline.",
+                "${formatCount(content.topics.size)} topics · " +
+                    "${formatCount(authorCount)} authors · " +
+                    "${formatCount(content.mcqs.size)} MCQs — all offline.",
                 color = C.Secondary, fontFamily = ElitFont, fontSize = 14.sp
             )
             Spacer(Modifier.height(16.dp))
@@ -181,7 +185,7 @@ fun HomeScreen(vm: AppViewModel, nav: NavController) {
                             TagChip(continueTopic.period, C.Lavender)
                             Spacer(Modifier.weight(1f))
                             Text(
-                                "Topic $topicIndex of ${content.topics.size}",
+                                "Topic $topicIndex of ${formatCount(content.topics.size)}",
                                 color = C.Tertiary, fontFamily = ElitFont, fontSize = 12.sp
                             )
                         }
@@ -235,11 +239,13 @@ fun HomeScreen(vm: AppViewModel, nav: NavController) {
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 HomeTile(
-                    "◎", C.Lavender, "MCQ Practice", "${content.mcqs.size} previous questions",
+                    "◎", C.Lavender, "MCQ Practice",
+                    "${formatCount(content.mcqs.size)} previous questions",
                     Modifier.weight(1f)
                 ) { nav.navigate("quiz") }
                 HomeTile(
-                    "▤", C.MintChip, "Flashcards", "${content.flashcards.size} authors & terms",
+                    "▤", C.MintChip, "Flashcards",
+                    "${formatCount(content.flashcards.size)} authors & terms",
                     Modifier.weight(1f)
                 ) { nav.navigate("flashcards") }
             }
@@ -251,6 +257,17 @@ fun HomeScreen(vm: AppViewModel, nav: NavController) {
                 HomeTile(
                     "∞", C.PinkChip, "Timeline", "450 – present", Modifier.weight(1f)
                 ) { nav.navigate("timeline") }
+            }
+            Spacer(Modifier.height(12.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                HomeTile(
+                    "A", C.PinkChip, "Authors",
+                    "${formatCount(authorCount)} writers, works & facts",
+                    Modifier.weight(1f)
+                ) { nav.navigate("authors") }
+                HomeTile(
+                    "★", C.Lavender, "Bookmarks", "Saved topics & authors", Modifier.weight(1f)
+                ) { nav.navigate("bookmarks") }
             }
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -272,8 +289,14 @@ fun HomeScreen(vm: AppViewModel, nav: NavController) {
                 }
             }
         }
-        itemsIndexed(shownTopics) { i, topic ->
-            TopicRow(vm, topic, i) { nav.navigate("topic/${topic.id}") }
+        itemsIndexed(shownTopics, key = { _, topic -> topic.id }) { i, topic ->
+            TopicRow(
+                topic = topic,
+                index = i,
+                total = content.mcqsForTopic(topic.id).size,
+                done = attempts.filter { it.topicId == topic.id }
+                    .map { it.questionId }.distinct().size
+            ) { nav.navigate("topic/${topic.id}") }
         }
         item { Spacer(Modifier.height(10.dp)) }
     }
@@ -316,12 +339,13 @@ fun StatCell(value: String, label: String, modifier: Modifier) {
 }
 
 @Composable
-fun TopicRow(vm: AppViewModel, topic: Topic, index: Int = 0, onClick: () -> Unit) {
-    val content by vm.content.collectAsState()
-    val attempts by vm.attempts.collectAsState()
-    val total = content.mcqsForTopic(topic.id).size
-    val done = attempts.filter { it.topicId == topic.id }
-        .map { it.questionId }.distinct().size
+fun TopicRow(
+    topic: Topic,
+    index: Int = 0,
+    total: Int = 0,
+    done: Int = 0,
+    onClick: () -> Unit
+) {
     Panel(Modifier.fillMaxWidth(), onClick = onClick) {
         Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -333,7 +357,7 @@ fun TopicRow(vm: AppViewModel, topic: Topic, index: Int = 0, onClick: () -> Unit
                         fontSize = 16.sp, fontWeight = FontWeight.Bold, lineHeight = 20.sp
                     )
                     Text(
-                        "${topic.period} · $total MCQs",
+                        "${topic.period} · ${formatCount(total)} MCQs",
                         color = C.Secondary, fontFamily = ElitFont, fontSize = 12.sp
                     )
                 }
@@ -344,11 +368,11 @@ fun TopicRow(vm: AppViewModel, topic: Topic, index: Int = 0, onClick: () -> Unit
                 Spacer(Modifier.height(12.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.weight(1f)) {
-                        ThinProgress(done.toFloat() / total.toFloat())
+                        ThinProgress((done.toFloat() / total.toFloat()).coerceIn(0f, 1f))
                     }
                     Spacer(Modifier.width(12.dp))
                     Text(
-                        "$done/$total", color = C.Secondary,
+                        "${formatCount(done)}/${formatCount(total)}", color = C.Secondary,
                         fontFamily = ElitFont, fontSize = 12.sp, fontWeight = FontWeight.SemiBold
                     )
                 }
@@ -357,23 +381,77 @@ fun TopicRow(vm: AppViewModel, topic: Topic, index: Int = 0, onClick: () -> Unit
     }
 }
 
+/**
+ * Library: All / Authors / Periods / Figures of Speech / Reference tabs.
+ * Authors is the full directory (100+ safe: lazy rows with keys, sticky
+ * period headers, precomputed count maps, in-tab search over names, dates,
+ * periods, nationalities and work titles). Reference also surfaces the
+ * optional quotes/epithets arrays when content integration provides them.
+ */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun LibraryScreen(vm: AppViewModel, nav: NavController) {
+fun LibraryScreen(vm: AppViewModel, nav: NavController, initialTab: String = "All") {
     val content by vm.content.collectAsState()
+    val attempts by vm.attempts.collectAsState()
     var query by remember { mutableStateOf("") }
-    var category by remember { mutableStateOf("All") }
-    val categories = remember(content) {
-        listOf("All") + content.topics.map { it.category }.distinct()
+    var tab by remember(initialTab) { mutableStateOf(initialTab) }
+
+    val directory = remember(content) { content.directoryAuthors() }
+    val tabs = remember(content) {
+        val preferred = listOf("All", "Authors", "Periods", "Figures of Speech", "Reference")
+        val extra = content.topics.map { it.category }.distinct()
+            .filter { it !in preferred && it != "Authors" }
+        preferred + extra
     }
     val q = query.trim().lowercase()
-    val filtered = content.topics.filter { t ->
-        (category == "All" || t.category == category) &&
+
+    // Precomputed once per content/attempts change — rows stay cheap at scale.
+    val mcqCountByTopic = remember(content) {
+        content.mcqs.groupingBy { it.topicId }.eachCount()
+    }
+    val doneByTopic = remember(attempts) {
+        attempts.groupBy { it.topicId }
+            .mapValues { (_, rows) -> rows.map { it.questionId }.distinct().size }
+    }
+    val mcqCountByAuthor = remember(content) {
+        content.mcqs.mapNotNull { it.authorId }.groupingBy { it }.eachCount()
+    }
+    val attemptedByAuthor = remember(content, attempts) {
+        val authorByQuestion = HashMap<String, String>()
+        for (mcq in content.mcqs) {
+            val authorId = mcq.authorId
+            if (authorId != null) authorByQuestion[mcq.id] = authorId
+        }
+        attempts.mapNotNull { a -> authorByQuestion[a.questionId]?.let { it to a.questionId } }
+            .groupBy({ it.first }, { it.second })
+            .mapValues { (_, ids) -> ids.distinct().size }
+    }
+
+    val filteredAuthors = remember(directory, q) {
+        if (q.isEmpty()) directory else directory.filter { authorMatches(it, q) }
+    }
+    val authorGroups = remember(filteredAuthors) { groupAuthorsByPeriod(filteredAuthors) }
+
+    val filteredTopics = content.topics.filter { t ->
+        (tab == "All" || t.category == tab) &&
             (q.isEmpty() || t.title.lowercase().contains(q) ||
                 t.period.lowercase().contains(q) ||
                 t.authors.any { it.name.lowercase().contains(q) } ||
                 t.terms.any { it.lowercase().contains(q) })
     }
-    val grouped = filtered.groupBy { it.category }
+    val groupedTopics = filteredTopics.groupBy { it.category }
+    val authorHitsInAll = if (tab == "All" && q.isNotEmpty()) filteredAuthors.take(8) else emptyList()
+    val shownQuotes = remember(content, q) {
+        if (q.isEmpty()) content.quotes else content.quotes.filter {
+            it.text.lowercase().contains(q) || it.author.lowercase().contains(q) ||
+                it.work.lowercase().contains(q)
+        }
+    }
+    val shownEpithets = remember(content, q) {
+        if (q.isEmpty()) content.epithets else content.epithets.filter {
+            it.epithet.lowercase().contains(q) || it.person.lowercase().contains(q)
+        }
+    }
 
     LazyColumn(
         Modifier
@@ -382,33 +460,164 @@ fun LibraryScreen(vm: AppViewModel, nav: NavController) {
             .padding(horizontal = 20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        item {
+        item(key = "library-header") {
             Spacer(Modifier.height(14.dp))
             ScreenHeader(
                 "Library",
-                "${content.topics.size} topics · ${content.mcqs.size} MCQs · offline"
+                "${formatCount(content.topics.size)} topics · " +
+                    "${formatCount(directory.size)} authors · " +
+                    "${formatCount(content.mcqs.size)} MCQs · offline"
             ) {
                 CircleButton("⌕") { nav.navigate("search") }
             }
             Spacer(Modifier.height(16.dp))
-            SearchField(query, { query = it }, "Search topics, authors, terms…")
+            SearchField(
+                query, { query = it },
+                if (tab == "Authors") "Search authors or their works…"
+                else "Search topics, authors, terms…"
+            )
             Spacer(Modifier.height(12.dp))
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(categories) { cat ->
-                    Chip(cat, selected = category == cat) { category = cat }
+                items(tabs, key = { it }) { name ->
+                    Chip(name, selected = tab == name) { tab = name }
                 }
             }
         }
-        if (filtered.isEmpty()) {
-            item { EmptyState("No topics match", "Try an author name, a period, or a literary term.") }
-        }
-        for ((cat, topics) in grouped) {
-            item { SectionHeader(cat) }
-            itemsIndexed(topics) { i, topic ->
-                TopicRow(vm, topic, i) { nav.navigate("topic/${topic.id}") }
+
+        if (tab == "Authors") {
+            item(key = "authors-count") {
+                SectionHeader(
+                    "Authors",
+                    action = if (q.isEmpty()) {
+                        "${formatCount(directory.size)} writers"
+                    } else {
+                        "${formatCount(filteredAuthors.size)} of ${formatCount(directory.size)}"
+                    }
+                )
+            }
+            if (directory.isEmpty()) {
+                item(key = "authors-empty") {
+                    EmptyState(
+                        "Author directory is on its way",
+                        "Writers, their works and key facts will collect here. " +
+                            "Meanwhile every topic lists its authors."
+                    )
+                }
+            } else if (filteredAuthors.isEmpty()) {
+                item(key = "authors-nomatch") {
+                    EmptyState(
+                        "No authors match \"$query\"",
+                        "Try a surname, a period like \"Romantic\", or a work title."
+                    )
+                }
+            }
+            for ((period, authorsInPeriod) in authorGroups) {
+                stickyHeader(key = "period-$period") {
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .background(C.Bg)
+                            .padding(vertical = 6.dp)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            SectionLabel(period, Modifier.weight(1f))
+                            Text(
+                                formatCount(authorsInPeriod.size),
+                                color = C.Tertiary, fontFamily = ElitFont,
+                                fontSize = 12.sp, fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                    }
+                }
+                itemsIndexed(
+                    authorsInPeriod,
+                    key = { _, author -> "author-${author.id}" }
+                ) { i, author ->
+                    AuthorRow(
+                        author = author,
+                        index = i,
+                        mcqCount = mcqCountByAuthor[author.id] ?: 0,
+                        attemptedCount = attemptedByAuthor[author.id] ?: 0
+                    ) { nav.navigate("author/${author.id}") }
+                }
+            }
+        } else {
+            if (authorHitsInAll.isNotEmpty()) {
+                item(key = "all-author-hits") { SectionHeader("Authors") }
+                itemsIndexed(
+                    authorHitsInAll,
+                    key = { _, author -> "hit-${author.id}" }
+                ) { i, author ->
+                    AuthorRow(
+                        author = author,
+                        index = i,
+                        mcqCount = mcqCountByAuthor[author.id] ?: 0,
+                        attemptedCount = attemptedByAuthor[author.id] ?: 0
+                    ) { nav.navigate("author/${author.id}") }
+                }
+            }
+            if (filteredTopics.isEmpty() && authorHitsInAll.isEmpty() &&
+                !(tab == "Reference" && (shownQuotes.isNotEmpty() || shownEpithets.isNotEmpty()))
+            ) {
+                item(key = "topics-empty") {
+                    EmptyState(
+                        "No topics match",
+                        "Try an author name, a period, or a literary term."
+                    )
+                }
+            }
+            for ((cat, topics) in groupedTopics) {
+                stickyHeader(key = "cat-$cat") {
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .background(C.Bg)
+                            .padding(vertical = 6.dp)
+                    ) {
+                        SectionHeader(cat)
+                    }
+                }
+                itemsIndexed(topics, key = { _, topic -> "topic-${topic.id}" }) { i, topic ->
+                    TopicRow(
+                        topic = topic,
+                        index = i,
+                        total = mcqCountByTopic[topic.id] ?: 0,
+                        done = doneByTopic[topic.id] ?: 0
+                    ) { nav.navigate("topic/${topic.id}") }
+                }
+            }
+            if (tab == "Reference" || (tab == "All" && q.isNotEmpty())) {
+                if (shownQuotes.isNotEmpty()) {
+                    item(key = "quotes-header") {
+                        SectionHeader(
+                            "Famous quotations",
+                            action = formatCount(shownQuotes.size)
+                        )
+                    }
+                    itemsIndexed(
+                        shownQuotes.take(if (q.isEmpty()) shownQuotes.size else 10),
+                        key = { i, quote -> "quote-$i-${quote.text.hashCode()}" }
+                    ) { i, quote ->
+                        QuoteRow(quote, i) { authorId -> nav.navigate("author/$authorId") }
+                    }
+                }
+                if (shownEpithets.isNotEmpty()) {
+                    item(key = "epithets-header") {
+                        SectionHeader(
+                            "Titles & epithets",
+                            action = formatCount(shownEpithets.size)
+                        )
+                    }
+                    itemsIndexed(
+                        shownEpithets.take(if (q.isEmpty()) shownEpithets.size else 10),
+                        key = { i, epithet -> "epithet-$i-${epithet.epithet.hashCode()}" }
+                    ) { i, epithet ->
+                        EpithetRow(epithet, i) { authorId -> nav.navigate("author/$authorId") }
+                    }
+                }
             }
         }
-        item { Spacer(Modifier.height(10.dp)) }
+        item(key = "library-end") { Spacer(Modifier.height(10.dp)) }
     }
 }
 
@@ -441,6 +650,7 @@ fun TopicScreen(vm: AppViewModel, nav: NavController, topicId: String) {
         return
     }
 
+    val directory = remember(content) { content.directoryAuthors() }
     val bookmarked = bookmarks.any { it.id == "topic:${topic.id}" }
     val scale = prefs.fontScale
     val showEnglish = prefs.language != "bangla"
@@ -460,7 +670,7 @@ fun TopicScreen(vm: AppViewModel, nav: NavController, topicId: String) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 CircleButton("‹") { nav.popBackStack() }
                 Spacer(Modifier.width(12.dp))
-                TagChip("Topic $index of ${content.topics.size}", C.Lavender)
+                TagChip("Topic $index of ${formatCount(content.topics.size)}", C.Lavender)
                 Spacer(Modifier.weight(1f))
                 CircleButton(if (bookmarked) "★" else "☆", selected = bookmarked) {
                     vm.toggleBookmark("topic", topic.id, topic.title)
@@ -557,7 +767,15 @@ fun TopicScreen(vm: AppViewModel, nav: NavController, topicId: String) {
                                 DividerLine()
                                 Spacer(Modifier.height(12.dp))
                             }
-                            Row {
+                            val directoryAuthor = directory
+                                .firstOrNull { it.name.equals(a.name, ignoreCase = true) }
+                            Row(
+                                modifier = if (directoryAuthor != null) {
+                                    Modifier.clickable {
+                                        nav.navigate("author/${directoryAuthor.id}")
+                                    }
+                                } else Modifier
+                            ) {
                                 IconCircle(a.name.take(1).uppercase(), pastelFor(i), 42)
                                 Spacer(Modifier.width(12.dp))
                                 Column(Modifier.weight(1f)) {
@@ -578,6 +796,12 @@ fun TopicScreen(vm: AppViewModel, nav: NavController, topicId: String) {
                                             fontSize = 12.sp, lineHeight = 17.sp
                                         )
                                     }
+                                }
+                                if (directoryAuthor != null) {
+                                    Text(
+                                        "›", color = C.Tertiary,
+                                        fontFamily = ElitFont, fontSize = 20.sp
+                                    )
                                 }
                             }
                         }

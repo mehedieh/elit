@@ -521,6 +521,17 @@ fun SearchScreen(vm: AppViewModel, nav: NavController) {
     var query by remember { mutableStateOf("") }
     val q = query.trim().lowercase()
 
+    val directory = remember(content) { content.directoryAuthors() }
+    val authorHits = if (q.length < 2) emptyList() else directory.filter {
+        authorMatches(it, q)
+    }.take(12)
+    val quoteHits = if (q.length < 2) emptyList() else content.quotes.filter {
+        it.text.lowercase().contains(q) || it.author.lowercase().contains(q) ||
+            it.work.lowercase().contains(q)
+    }.take(8)
+    val epithetHits = if (q.length < 2) emptyList() else content.epithets.filter {
+        it.epithet.lowercase().contains(q) || it.person.lowercase().contains(q)
+    }.take(8)
     val topicHits = if (q.length < 2) emptyList() else content.topics.filter {
         it.title.lowercase().contains(q) || it.english.lowercase().contains(q) ||
             it.authors.any { a -> a.name.lowercase().contains(q) }
@@ -544,7 +555,11 @@ fun SearchScreen(vm: AppViewModel, nav: NavController) {
     ) {
         item {
             Spacer(Modifier.height(12.dp))
-            ScreenHeader("Search", "Topics, questions, cards & reading pages", onBack = { nav.popBackStack() })
+            ScreenHeader(
+                "Search",
+                "Authors, works, topics, questions & pages",
+                onBack = { nav.popBackStack() }
+            )
             Spacer(Modifier.height(14.dp))
             SearchField(query, { query = it }, "Author, work, period, term…")
         }
@@ -556,10 +571,37 @@ fun SearchScreen(vm: AppViewModel, nav: NavController) {
                 )
             }
         }
+        if (authorHits.isNotEmpty()) {
+            item { SectionHeader("Authors") }
+            itemsIndexed(authorHits, key = { _, a -> "search-author-${a.id}" }) { i, author ->
+                AuthorRow(
+                    author = author,
+                    index = i,
+                    mcqCount = content.mcqsForAuthor(author.id).size,
+                    attemptedCount = 0
+                ) { nav.navigate("author/${author.id}") }
+            }
+        }
         if (topicHits.isNotEmpty()) {
             item { SectionHeader("Topics") }
-            itemsIndexed(topicHits) { i, topic ->
-                TopicRow(vm, topic, i) { nav.navigate("topic/${topic.id}") }
+            itemsIndexed(topicHits, key = { _, t -> "search-topic-${t.id}" }) { i, topic ->
+                TopicRow(
+                    topic = topic,
+                    index = i,
+                    total = content.mcqsForTopic(topic.id).size
+                ) { nav.navigate("topic/${topic.id}") }
+            }
+        }
+        if (quoteHits.isNotEmpty()) {
+            item { SectionHeader("Famous quotations") }
+            itemsIndexed(quoteHits) { i, quote ->
+                QuoteRow(quote, i) { authorId -> nav.navigate("author/$authorId") }
+            }
+        }
+        if (epithetHits.isNotEmpty()) {
+            item { SectionHeader("Titles & epithets") }
+            itemsIndexed(epithetHits) { i, epithet ->
+                EpithetRow(epithet, i) { authorId -> nav.navigate("author/$authorId") }
             }
         }
         if (mcqHits.isNotEmpty()) {
@@ -617,8 +659,9 @@ fun SearchScreen(vm: AppViewModel, nav: NavController) {
                 }
             }
         }
-        if (q.length >= 2 && topicHits.isEmpty() && mcqHits.isEmpty() &&
-            cardHits.isEmpty() && pageHits.isEmpty()
+        if (q.length >= 2 && authorHits.isEmpty() && topicHits.isEmpty() &&
+            mcqHits.isEmpty() && cardHits.isEmpty() && pageHits.isEmpty() &&
+            quoteHits.isEmpty() && epithetHits.isEmpty()
         ) {
             item { EmptyState("No results", "Nothing matches \"$query\" yet. Try another spelling.") }
         }
@@ -658,6 +701,7 @@ fun BookmarksScreen(vm: AppViewModel, nav: NavController) {
                 onClick = {
                     when (b.type) {
                         "topic" -> nav.navigate("topic/${b.refId}")
+                        "author" -> nav.navigate("author/${b.refId}")
                         "page" -> nav.navigate("pageText/${b.refId}")
                         "flashcard" -> nav.navigate("flashcards")
                         "mcq" -> nav.navigate("quiz")
@@ -999,9 +1043,25 @@ fun SettingsScreen(vm: AppViewModel, nav: NavController) {
                             }
                             Spacer(Modifier.height(14.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                TagChip("${content.topics.size} topics", C.MintChip)
-                                TagChip("${content.mcqs.size} MCQs", C.YellowChip)
-                                TagChip("${content.flashcards.size} flashcards", C.PinkChip)
+                                TagChip("${formatCount(content.topics.size)} topics", C.MintChip)
+                                TagChip(
+                                    "${formatCount(content.directoryAuthors().size)} authors",
+                                    C.Lavender
+                                )
+                                TagChip("${formatCount(content.mcqs.size)} MCQs", C.YellowChip)
+                            }
+                            Spacer(Modifier.height(8.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                TagChip(
+                                    "${formatCount(content.flashcards.size)} flashcards",
+                                    C.PinkChip
+                                )
+                                if (content.quotes.isNotEmpty()) {
+                                    TagChip("${formatCount(content.quotes.size)} quotations", C.MintChip)
+                                }
+                                if (content.epithets.isNotEmpty()) {
+                                    TagChip("${formatCount(content.epithets.size)} epithets", C.YellowChip)
+                                }
                             }
                         }
                     }
@@ -1063,9 +1123,17 @@ fun SettingsScreen(vm: AppViewModel, nav: NavController) {
                                     checkedThumbColor = Color.White,
                                     checkedTrackColor = C.Purple,
                                     checkedBorderColor = C.Purple,
+                                    checkedIconColor = C.Purple,
                                     uncheckedThumbColor = Color.White,
                                     uncheckedTrackColor = C.Track,
-                                    uncheckedBorderColor = C.Border
+                                    uncheckedBorderColor = C.Border,
+                                    uncheckedIconColor = C.Secondary,
+                                    disabledCheckedThumbColor = Color.White,
+                                    disabledCheckedTrackColor = C.Lavender,
+                                    disabledCheckedBorderColor = C.Lavender,
+                                    disabledUncheckedThumbColor = Color.White,
+                                    disabledUncheckedTrackColor = C.Panel2,
+                                    disabledUncheckedBorderColor = C.Border
                                 )
                             )
                         }
@@ -1093,7 +1161,12 @@ fun SettingsScreen(vm: AppViewModel, nav: NavController) {
                             colors = SliderDefaults.colors(
                                 thumbColor = C.Ink,
                                 activeTrackColor = C.Purple,
-                                inactiveTrackColor = C.Lavender
+                                inactiveTrackColor = C.Lavender,
+                                activeTickColor = Color.White,
+                                inactiveTickColor = C.Purple,
+                                disabledThumbColor = C.Tertiary,
+                                disabledActiveTrackColor = C.Lavender,
+                                disabledInactiveTrackColor = C.Track
                             )
                         )
                         Box(
