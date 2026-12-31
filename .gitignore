@@ -1,0 +1,22 @@
+*.iml
+.gradle/
+local.properties
+/.idea/
+.DS_Store
+/build/
+/app/build/
+captures/
+.externalNativeBuild/
+.cxx/
+# Local scratch: PDF extraction work, mock generation, content tooling inputs
+/work/
+__pycache__/
+*.pyc
+# Signing material must never be committed
+*.keystore
+*.jks
+keystore.properties
+
+# Fonts are downloaded in CI (see workflow); mock is a local preview
+/app/src/main/res/font/*.ttf
+/mock_preview.png
