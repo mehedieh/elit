@@ -63,7 +63,7 @@ class QuizLogicTest {
                 "category": "Periods", "intro": "i", "english": "e", "bangla": "ব",
                 "facts": ["f"], "authors": [{"name": "Wordsworth", "works": ["Prelude"], "note": "n"}],
                 "examNotes": [], "confused": [], "terms": ["lyric"],
-                "pageStart": 90, "pageEnd": 102, "verification": "Verified from PDF"
+                "pageStart": 90, "pageEnd": 102, "status": "Ready to learn"
               }],
               "mcqs": [{
                 "id": "q1", "topicId": "romantic", "question": "Who?",
@@ -76,7 +76,7 @@ class QuizLogicTest {
               }],
               "flashcards": [{"id": "f1", "front": "F", "back": "B", "category": "C", "page": 10}],
               "timeline": [{"year": "1798", "title": "T", "detail": "D", "page": 90}],
-              "facts": [{"text": "Fact", "page": 190, "verification": "Verified from PDF"}],
+              "facts": [{"text": "Fact", "page": 190, "status": "Ready to learn"}],
               "pages": [{"page": 2, "text": "hello"}]
             }
         """.trimIndent()

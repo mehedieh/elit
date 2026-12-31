@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.Flow
 
 /**
  * Room stores only user data (bookmarks, notes, attempts, sessions, imported
- * PDFs, flashcard state). The source book content itself is parsed from the
+ * PDFs, flashcard state). The bundled learning content itself is parsed from the
  * bundled assets/content.json on each launch — simpler and compile-safer than
  * seeding 800+ rows, and content updates ship with the APK.
  */

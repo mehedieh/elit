@@ -20,7 +20,7 @@ data class Topic(
     val terms: List<String>,
     val pageStart: Int,
     val pageEnd: Int,
-    val verification: String
+    val status: String
 )
 
 data class Mcq(
@@ -47,7 +47,7 @@ data class Flashcard(
 
 data class TimelineEntry(val year: String, val title: String, val detail: String, val page: Int)
 
-data class FactItem(val text: String, val page: Int, val verification: String)
+data class FactItem(val text: String, val page: Int, val status: String)
 
 data class PageText(val page: Int, val text: String)
 
@@ -148,7 +148,7 @@ object ContentParser {
                     terms = strings(o.optJSONArray("terms")),
                     pageStart = o.optInt("pageStart"),
                     pageEnd = o.optInt("pageEnd"),
-                    verification = o.optString("verification", "Verified from PDF")
+                    status = o.optString("status", "Ready to learn")
                 )
             )
         }
@@ -225,7 +225,7 @@ object ContentParser {
                 FactItem(
                     text = o.optString("text"),
                     page = o.optInt("page"),
-                    verification = o.optString("verification", "Verified from PDF")
+                    status = o.optString("status", "Ready to learn")
                 )
             )
         }

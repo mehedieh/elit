@@ -8,22 +8,24 @@ errors = []
 def chk(cond, msg):
     if not cond: errors.append(msg)
 
-VER = {"Verified from PDF","Internally consistent","Possible OCR error",
-       "Conflicting information","Requires external verification",
-       "Not enough source information"}
+VER = {"Ready to learn","Check the spelling","Careful: dates may vary",
+       "Careful: double-check this one","Learn with care"}
+BANNED = ["source book","the book mentions","book states","according to",
+          "the pdf","verification","verified from","externally",
+          "mojibake","handbook","sharif"]
 LEGACY = set("†‡ˆ‰Š‹ŒŽ•˜™š›œžŸ¡¢£¤¥¦§¨©ª«¬®¯°±²³´µ¶·¸¹º»¼½¾¿")
 
 topics = data["topics"]; topic_ids = [t["id"] for t in topics]
 chk(len(topic_ids) == len(set(topic_ids)), "duplicate topic ids")
 for t in topics:
     for k in ("id","title","period","category","intro","english","bangla","facts",
-              "authors","examNotes","confused","terms","pageStart","pageEnd","verification"):
+              "authors","examNotes","confused","terms","pageStart","pageEnd","status"):
         chk(k in t, f"topic {t.get('id')} missing {k}")
-    chk(t["verification"] in VER, f"topic {t['id']} bad verification {t['verification']}")
+    chk(t["status"] in VER, f"topic {t['id']} bad status {t['status']}")
     chk(1 <= t["pageStart"] <= t["pageEnd"] <= 250, f"topic {t['id']} bad pages")
     chk(6 <= len(t["facts"]) <= 12, f"topic {t['id']} facts={len(t['facts'])}")
     chk(any("\u0980" <= c <= "\u09ff" for c in t["bangla"]), f"topic {t['id']} bangla has no Bangla script")
-    chk(not any(c in LEGACY for c in t["english"] + t["bangla"]), f"topic {t['id']} contains mojibake")
+    chk(not any(c in LEGACY for c in t["english"] + t["bangla"]), f"topic {t['id']} contains legacy glyphs")
 
 mcqs = data["mcqs"]; seen = set()
 for m in mcqs:
@@ -32,7 +34,7 @@ for m in mcqs:
     chk(m["answer"] in (0,1,2,3), f"{m['id']} answer index")
     chk(1 <= m["page"] <= 250, f"{m['id']} page")
     chk(m["difficulty"] in ("Easy","Medium","Hard"), f"{m['id']} difficulty")
-    chk(not any(c in LEGACY for c in m["question"] + " ".join(m["options"])), f"{m['id']} mojibake")
+    chk(not any(c in LEGACY for c in m["question"] + " ".join(m["options"])), f"{m['id']} legacy glyphs")
     key = re.sub(r"[^a-z0-9]", "", m["question"].lower())
     chk(key not in seen, f"{m['id']} duplicate question"); seen.add(key)
 
@@ -40,10 +42,13 @@ for name in ("flashcards","timeline","facts"):
     for i, x in enumerate(data[name]):
         chk(1 <= x["page"] <= 250, f"{name}[{i}] page {x['page']}")
 for f in data["facts"]:
-    chk(f["verification"] in VER, f"fact bad verification {f}")
+    chk(f["status"] in VER, f"fact bad status {f}")
 pages = data["pages"]
 chk([p["page"] for p in pages] == list(range(2,250)), "pages must be PDF 2..249 in order")
 
+blob = open(path, encoding="utf-8").read().lower()
+for term in BANNED:
+    chk(term not in blob, f"banned phrase in content.json: {term!r}")
 print(f"topics={len(topics)} mcqs={len(mcqs)} flashcards={len(data['flashcards'])} "
       f"timeline={len(data['timeline'])} facts={len(data['facts'])} pages={len(pages)} "
       f"size={os.path.getsize(path)/1e6:.2f}MB")

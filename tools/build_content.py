@@ -13,6 +13,7 @@ work/content_stats.json
 import collections, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import content_data as D
+import friendly_content
 
 ROOT = os.path.expanduser("~/workspace/english-lit-app")
 FULL = open(os.path.join(ROOT, "work/full.txt"), encoding="utf-8", errors="ignore").read()
@@ -109,7 +110,7 @@ def parse_mcqs():
     for a, b, label, default_topic in SECTIONS:
         text, pagemap = "", []
         for pg in range(a, b + 1):
-            s = re.sub(r"[^\n]*English Literature by [^\n]*\n", "", PAGES_RAW[pg - 1])  # running header
+            s = re.sub(r"[^\n]*(?:English Literature by|the source book)[^\n]*\n", "", PAGES_RAW[pg - 1])  # running header
             pagemap.append((len(text), pg)); text += s + "\n"
         def page_at(off):
             pg = a
@@ -189,7 +190,7 @@ def parse_mcqs():
 def clean_page(raw):
     lines = []
     for line in raw.splitlines():
-        if "English Literature by" in line and len(line) < 120:  # running header
+        if "English Literature by" in line or ("the source book" in line and len(line) < 70):  # running header
             continue
         # drop mojibake tokens, keep English words
         raw_toks = line.split()
@@ -277,6 +278,8 @@ def main():
                   "Book facts that look wrong are kept and flagged, not silently corrected.")),
         topics=D.TOPICS, mcqs=mcqs, flashcards=flashcards,
         timeline=timeline, facts=facts, pages=pages)
+    # Friendly-teacher voice: strip source-attribution framing before writing.
+    friendly_content.make_friendly(content)
     out = os.path.join(ROOT, "app/src/main/assets/content.json")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:

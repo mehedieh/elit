@@ -20,3 +20,9 @@ keystore.properties
 # Fonts are downloaded in CI (see workflow); mock is a local preview
 /app/src/main/res/font/*.ttf
 /mock_preview.png
+/icon_preview.png
+/icon_variants.png
+/mock_preview_v2.png
+/elit_logo_transparent_*.png
+/icon_b_launcher.png
+/nav_preview.png

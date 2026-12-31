@@ -15,8 +15,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -28,7 +31,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
@@ -63,6 +69,13 @@ fun HomeScreen(vm: AppViewModel, nav: NavController) {
         s
     }
 
+    val categories = remember(content) {
+        listOf("All") + content.topics.map { it.category }.distinct()
+    }
+    var category by remember { mutableStateOf("All") }
+    val shownTopics = if (category == "All") content.topics.take(6)
+    else content.topics.filter { it.category == category }
+
     LazyColumn(
         Modifier
             .fillMaxSize()
@@ -71,25 +84,74 @@ fun HomeScreen(vm: AppViewModel, nav: NavController) {
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
-            Spacer(Modifier.height(18.dp))
-            Row(verticalAlignment = Alignment.Top) {
+            Spacer(Modifier.height(14.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier
+                        .size(48.dp)
+                        .clip(CircleShape)
+                        .background(C.LavenderSoft),
+                    contentAlignment = Alignment.Center
+                ) {
+                    LogoMark(Modifier.size(40.dp))
+                }
+                Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    SectionLabel("BCS Preparation")
-                    Spacer(Modifier.height(6.dp))
                     Text(
-                        "ELit", color = C.Text, fontFamily = DisplayFont,
-                        fontSize = 44.sp, fontWeight = FontWeight.Bold, lineHeight = 48.sp
+                        "ELit", color = C.Text, fontFamily = ElitFont,
+                        fontSize = 19.sp, fontWeight = FontWeight.Bold
                     )
                     Text(
                         "English Literature · BCS Preparation",
-                        color = C.Secondary, fontFamily = ElitFont, fontSize = 14.sp
-                    )
-                    Text(
-                        "Developer: Mehedi",
-                        color = C.Tertiary, fontFamily = ElitFont, fontSize = 12.sp
+                        color = C.Secondary, fontFamily = ElitFont, fontSize = 12.sp
                     )
                 }
+                CircleButton("★") { nav.navigate("bookmarks") }
+                Spacer(Modifier.width(10.dp))
                 CircleButton("⌕") { nav.navigate("search") }
+            }
+            Spacer(Modifier.height(20.dp))
+            Text(
+                "My learning", color = C.Text, fontFamily = ElitFont,
+                fontSize = 32.sp, fontWeight = FontWeight.Bold, lineHeight = 37.sp
+            )
+            Text(
+                "Topics, questions and flashcards — all offline.",
+                color = C.Secondary, fontFamily = ElitFont, fontSize = 14.sp
+            )
+            Spacer(Modifier.height(16.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    Modifier
+                        .weight(1f)
+                        .shadow(2.dp, RoundedCornerShape(50))
+                        .clip(RoundedCornerShape(50))
+                        .background(C.Panel)
+                        .border(1.dp, C.Border, RoundedCornerShape(50))
+                        .clickable { nav.navigate("search") }
+                        .padding(horizontal = 18.dp, vertical = 15.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("⌕", color = C.Tertiary, fontFamily = ElitFont, fontSize = 17.sp)
+                    Spacer(Modifier.width(10.dp))
+                    Text(
+                        "Search topics, authors, terms…",
+                        color = C.Tertiary, fontFamily = ElitFont, fontSize = 14.sp,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis
+                    )
+                }
+                Spacer(Modifier.width(12.dp))
+                Box(
+                    Modifier
+                        .size(52.dp)
+                        .shadow(4.dp, CircleShape)
+                        .clip(CircleShape)
+                        .background(C.Purple)
+                        .clickable { nav.navigate("quizSession/daily/all") },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("ϟ", color = Color.White, fontFamily = ElitFont, fontSize = 22.sp)
+                }
             }
         }
 
@@ -99,39 +161,52 @@ fun HomeScreen(vm: AppViewModel, nav: NavController) {
             item {
                 EmptyState(
                     "Content not found",
-                    "The bundled source book content could not be read. Reinstalling the app should restore it."
+                    "The bundled learning content could not be read. Reinstalling the app should restore it."
                 )
             }
         }
 
         if (continueTopic != null) {
             item {
-                SectionLabel("Continue learning")
-                Spacer(Modifier.height(8.dp))
+                SectionHeader("Continue learning")
+                Spacer(Modifier.height(10.dp))
                 Panel(Modifier.fillMaxWidth(), onClick = { nav.navigate("topic/${continueTopic.id}") }) {
                     Column {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            TagChip(
+                                if (attemptedInTopic > 0) "In progress" else "Start here",
+                                C.MintChip
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            TagChip(continueTopic.period, C.Lavender)
+                            Spacer(Modifier.weight(1f))
+                            Text(
+                                "Topic $topicIndex of ${content.topics.size}",
+                                color = C.Tertiary, fontFamily = ElitFont, fontSize = 12.sp
+                            )
+                        }
+                        Spacer(Modifier.height(12.dp))
                         Text(
                             continueTopic.title, color = C.Text, fontFamily = ElitFont,
-                            fontSize = 20.sp, fontWeight = FontWeight.Bold
+                            fontSize = 21.sp, fontWeight = FontWeight.Bold, lineHeight = 26.sp
                         )
                         Text(
-                            "${continueTopic.period} · Topic $topicIndex of ${content.topics.size}",
-                            color = C.Secondary, fontFamily = ElitFont, fontSize = 13.sp
+                            continueTopic.intro, color = C.Secondary, fontFamily = ElitFont,
+                            fontSize = 13.sp, lineHeight = 18.sp,
+                            maxLines = 2, overflow = TextOverflow.Ellipsis
+                        )
+                        Spacer(Modifier.height(14.dp))
+                        ThinProgress(
+                            if (topicTotal == 0) 0f
+                            else attemptedInTopic.toFloat() / topicTotal.toFloat()
                         )
                         Spacer(Modifier.height(12.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                ThinProgress(
-                                    if (topicTotal == 0) 0f
-                                    else attemptedInTopic.toFloat() / topicTotal.toFloat()
-                                )
-                                Spacer(Modifier.height(6.dp))
-                                Text(
-                                    "$attemptedInTopic of $topicTotal questions attempted",
-                                    color = C.Tertiary, fontFamily = ElitFont, fontSize = 12.sp
-                                )
-                            }
-                            Spacer(Modifier.width(14.dp))
+                            Text(
+                                "$attemptedInTopic of $topicTotal questions attempted",
+                                color = C.Secondary, fontFamily = ElitFont, fontSize = 12.sp,
+                                modifier = Modifier.weight(1f)
+                            )
                             PillButton("Resume", primary = true) {
                                 nav.navigate("topic/${continueTopic.id}")
                             }
@@ -142,40 +217,11 @@ fun HomeScreen(vm: AppViewModel, nav: NavController) {
         }
 
         item {
-            SectionLabel("Practice")
-            Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                HomeTile(
-                    "◎", "MCQ Practice", "${content.mcqs.size} previous questions",
-                    Modifier.weight(1f)
-                ) { nav.navigate("quiz") }
-                HomeTile(
-                    "▤", "Flashcards", "${content.flashcards.size} authors & terms",
-                    Modifier.weight(1f)
-                ) { nav.navigate("flashcards") }
-            }
-            Spacer(Modifier.height(12.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                HomeTile(
-                    "ϟ", "Quick Revision", "Notes & key facts", Modifier.weight(1f)
-                ) { nav.navigate("facts") }
-                HomeTile(
-                    "∞", "Timeline", "450 – present", Modifier.weight(1f)
-                ) { nav.navigate("timeline") }
-            }
-            Spacer(Modifier.height(12.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                HomeTile(
-                    "▦", "PDF Library", "Source book & your PDFs", Modifier.weight(1f)
-                ) { nav.navigate("reader") }
-                HomeTile(
-                    "☀", "Daily Practice", "20 questions today", Modifier.weight(1f)
-                ) { nav.navigate("quizSession/daily/all") }
-            }
-        }
-
-        item {
-            Panel(Modifier.fillMaxWidth(), onClick = { nav.navigate("stats") }) {
+            Panel(
+                Modifier.fillMaxWidth(),
+                onClick = { nav.navigate("stats") },
+                background = C.Mint
+            ) {
                 Row(Modifier.fillMaxWidth()) {
                     StatCell("$accuracy%", "Accuracy", Modifier.weight(1f))
                     StatCell("${attempts.size}", "Attempted", Modifier.weight(1f))
@@ -185,24 +231,58 @@ fun HomeScreen(vm: AppViewModel, nav: NavController) {
         }
 
         item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                SectionLabel("Literature topics", Modifier.weight(1f))
-                Text(
-                    "See all ›", color = C.Secondary, fontFamily = ElitFont, fontSize = 13.sp,
-                    modifier = Modifier.clickable { nav.navigate("library") }
-                )
+            SectionHeader("Practice")
+            Spacer(Modifier.height(10.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                HomeTile(
+                    "◎", C.Lavender, "MCQ Practice", "${content.mcqs.size} previous questions",
+                    Modifier.weight(1f)
+                ) { nav.navigate("quiz") }
+                HomeTile(
+                    "▤", C.MintChip, "Flashcards", "${content.flashcards.size} authors & terms",
+                    Modifier.weight(1f)
+                ) { nav.navigate("flashcards") }
+            }
+            Spacer(Modifier.height(12.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                HomeTile(
+                    "ϟ", C.YellowChip, "Quick Revision", "Notes & key facts", Modifier.weight(1f)
+                ) { nav.navigate("facts") }
+                HomeTile(
+                    "∞", C.PinkChip, "Timeline", "450 – present", Modifier.weight(1f)
+                ) { nav.navigate("timeline") }
+            }
+            Spacer(Modifier.height(12.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                HomeTile(
+                    "▦", C.MintChip, "PDF Library", "Reading pages & your PDFs", Modifier.weight(1f)
+                ) { nav.navigate("reader") }
+                HomeTile(
+                    "☀", C.Lavender, "Daily Practice", "20 questions today", Modifier.weight(1f)
+                ) { nav.navigate("quizSession/daily/all") }
             }
         }
-        items(content.topics.take(6)) { topic ->
-            TopicRow(vm, topic) { nav.navigate("topic/${topic.id}") }
+
+        item {
+            SectionHeader("Literature topics", action = "See all ›") { nav.navigate("library") }
+            Spacer(Modifier.height(10.dp))
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(categories) { cat ->
+                    Chip(cat, selected = category == cat) { category = cat }
+                }
+            }
         }
-        item { Spacer(Modifier.height(16.dp)) }
+        itemsIndexed(shownTopics) { i, topic ->
+            TopicRow(vm, topic, i) { nav.navigate("topic/${topic.id}") }
+        }
+        item { Spacer(Modifier.height(10.dp)) }
     }
 }
 
 @Composable
 private fun HomeTile(
     glyph: String,
+    iconBg: Color,
     title: String,
     subtitle: String,
     modifier: Modifier,
@@ -210,22 +290,13 @@ private fun HomeTile(
 ) {
     Panel(modifier, onClick = onClick) {
         Column {
-            Box(
-                Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(C.Circle)
-                    .border(1.dp, C.Border, CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(glyph, color = C.Text, fontFamily = ElitFont, fontSize = 17.sp)
-            }
+            IconCircle(glyph, iconBg, 46)
             Spacer(Modifier.height(12.dp))
             Text(
                 title, color = C.Text, fontFamily = ElitFont,
-                fontSize = 16.sp, fontWeight = FontWeight.SemiBold
+                fontSize = 16.sp, fontWeight = FontWeight.Bold
             )
-            Text(subtitle, color = C.Tertiary, fontFamily = ElitFont, fontSize = 12.sp)
+            Text(subtitle, color = C.Secondary, fontFamily = ElitFont, fontSize = 12.sp)
         }
     }
 }
@@ -238,14 +309,14 @@ fun StatCell(value: String, label: String, modifier: Modifier) {
             fontSize = 24.sp, fontWeight = FontWeight.Bold
         )
         Text(
-            label.uppercase(), color = C.Tertiary, fontFamily = ElitFont,
-            fontSize = 10.sp, letterSpacing = 1.5.sp
+            label.uppercase(), color = Color(0xFF4C6B57), fontFamily = ElitFont,
+            fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp
         )
     }
 }
 
 @Composable
-fun TopicRow(vm: AppViewModel, topic: Topic, onClick: () -> Unit) {
+fun TopicRow(vm: AppViewModel, topic: Topic, index: Int = 0, onClick: () -> Unit) {
     val content by vm.content.collectAsState()
     val attempts by vm.attempts.collectAsState()
     val total = content.mcqsForTopic(topic.id).size
@@ -254,21 +325,33 @@ fun TopicRow(vm: AppViewModel, topic: Topic, onClick: () -> Unit) {
     Panel(Modifier.fillMaxWidth(), onClick = onClick) {
         Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
+                IconCircle(topic.title.take(1).uppercase(), pastelFor(index), 46)
+                Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
                         topic.title, color = C.Text, fontFamily = ElitFont,
-                        fontSize = 16.sp, fontWeight = FontWeight.SemiBold
+                        fontSize = 16.sp, fontWeight = FontWeight.Bold, lineHeight = 20.sp
                     )
                     Text(
-                        "${topic.period} · PDF pp.${topic.pageStart}–${topic.pageEnd} · $total MCQs",
+                        "${topic.period} · $total MCQs",
                         color = C.Secondary, fontFamily = ElitFont, fontSize = 12.sp
                     )
                 }
-                Text("›", color = C.Tertiary, fontFamily = ElitFont, fontSize = 20.sp)
+                Spacer(Modifier.width(8.dp))
+                TagChip(topic.category, pastelFor(index + 1))
             }
             if (total > 0) {
-                Spacer(Modifier.height(10.dp))
-                ThinProgress(done.toFloat() / total.toFloat())
+                Spacer(Modifier.height(12.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f)) {
+                        ThinProgress(done.toFloat() / total.toFloat())
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Text(
+                        "$done/$total", color = C.Secondary,
+                        fontFamily = ElitFont, fontSize = 12.sp, fontWeight = FontWeight.SemiBold
+                    )
+                }
             }
         }
     }
@@ -278,14 +361,19 @@ fun TopicRow(vm: AppViewModel, topic: Topic, onClick: () -> Unit) {
 fun LibraryScreen(vm: AppViewModel, nav: NavController) {
     val content by vm.content.collectAsState()
     var query by remember { mutableStateOf("") }
+    var category by remember { mutableStateOf("All") }
+    val categories = remember(content) {
+        listOf("All") + content.topics.map { it.category }.distinct()
+    }
     val q = query.trim().lowercase()
     val filtered = content.topics.filter { t ->
-        q.isEmpty() || t.title.lowercase().contains(q) ||
-            t.period.lowercase().contains(q) ||
-            t.authors.any { it.name.lowercase().contains(q) } ||
-            t.terms.any { it.lowercase().contains(q) }
+        (category == "All" || t.category == category) &&
+            (q.isEmpty() || t.title.lowercase().contains(q) ||
+                t.period.lowercase().contains(q) ||
+                t.authors.any { it.name.lowercase().contains(q) } ||
+                t.terms.any { it.lowercase().contains(q) })
     }
-    val categories = filtered.groupBy { it.category }
+    val grouped = filtered.groupBy { it.category }
 
     LazyColumn(
         Modifier
@@ -295,26 +383,32 @@ fun LibraryScreen(vm: AppViewModel, nav: NavController) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(14.dp))
             ScreenHeader(
                 "Library",
                 "${content.topics.size} topics · ${content.mcqs.size} MCQs · offline"
             ) {
                 CircleButton("⌕") { nav.navigate("search") }
             }
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(16.dp))
             SearchField(query, { query = it }, "Search topics, authors, terms…")
+            Spacer(Modifier.height(12.dp))
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(categories) { cat ->
+                    Chip(cat, selected = category == cat) { category = cat }
+                }
+            }
         }
         if (filtered.isEmpty()) {
             item { EmptyState("No topics match", "Try an author name, a period, or a literary term.") }
         }
-        for ((category, topics) in categories) {
-            item { SectionLabel(category) }
-            items(topics) { topic ->
-                TopicRow(vm, topic) { nav.navigate("topic/${topic.id}") }
+        for ((cat, topics) in grouped) {
+            item { SectionHeader(cat) }
+            itemsIndexed(topics) { i, topic ->
+                TopicRow(vm, topic, i) { nav.navigate("topic/${topic.id}") }
             }
         }
-        item { Spacer(Modifier.height(16.dp)) }
+        item { Spacer(Modifier.height(10.dp)) }
     }
 }
 
@@ -342,7 +436,7 @@ fun TopicScreen(vm: AppViewModel, nav: NavController, topicId: String) {
         ) {
             ScreenHeader("Topic", null, onBack = { nav.popBackStack() })
             Spacer(Modifier.height(16.dp))
-            EmptyState("Topic not found", "This topic is not in the bundled source book content.")
+            EmptyState("Topic not found", "This topic is not in the bundled learning content.")
         }
         return
     }
@@ -362,20 +456,17 @@ fun TopicScreen(vm: AppViewModel, nav: NavController, topicId: String) {
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(12.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 CircleButton("‹") { nav.popBackStack() }
                 Spacer(Modifier.width(12.dp))
-                Text(
-                    "Topic $index of ${content.topics.size}",
-                    color = C.Secondary, fontFamily = ElitFont, fontSize = 13.sp,
-                    modifier = Modifier.weight(1f)
-                )
+                TagChip("Topic $index of ${content.topics.size}", C.Lavender)
+                Spacer(Modifier.weight(1f))
                 CircleButton(if (bookmarked) "★" else "☆", selected = bookmarked) {
                     vm.toggleBookmark("topic", topic.id, topic.title)
                 }
             }
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(16.dp))
             Text(
                 topic.title, color = C.Text, fontFamily = ElitFont,
                 fontSize = 30.sp, fontWeight = FontWeight.Bold, lineHeight = 36.sp
@@ -387,14 +478,15 @@ fun TopicScreen(vm: AppViewModel, nav: NavController, topicId: String) {
             )
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Chip(topic.period)
-                Chip("✓ ${topic.verification} · pp.${topic.pageStart}–${topic.pageEnd}")
+                TagChip(topic.period, C.Lavender)
+                TagChip(topic.category, C.MintChip)
+                TagChip("$mcqCount MCQs", C.YellowChip)
             }
         }
 
         val englishBlock: @Composable () -> Unit = {
-            SectionLabel("English explanation")
-            Spacer(Modifier.height(8.dp))
+            SectionHeader("English explanation")
+            Spacer(Modifier.height(10.dp))
             Panel(Modifier.fillMaxWidth()) {
                 Text(
                     topic.english, color = C.Text, fontFamily = ElitFont,
@@ -403,9 +495,9 @@ fun TopicScreen(vm: AppViewModel, nav: NavController, topicId: String) {
             }
         }
         val banglaBlock: @Composable () -> Unit = {
-            SectionLabel("বাংলা ব্যাখ্যা")
-            Spacer(Modifier.height(8.dp))
-            Panel(Modifier.fillMaxWidth()) {
+            SectionHeader("বাংলা ব্যাখ্যা")
+            Spacer(Modifier.height(10.dp))
+            Panel(Modifier.fillMaxWidth(), background = C.LavenderSoft) {
                 Text(
                     topic.bangla, color = C.Text, fontFamily = ElitFont,
                     fontSize = 15.sp * scale, lineHeight = 24.sp * scale
@@ -422,20 +514,31 @@ fun TopicScreen(vm: AppViewModel, nav: NavController, topicId: String) {
 
         if (topic.facts.isNotEmpty()) {
             item {
-                SectionLabel("Important facts")
-                Spacer(Modifier.height(8.dp))
+                SectionHeader("Important facts")
+                Spacer(Modifier.height(10.dp))
                 Panel(Modifier.fillMaxWidth()) {
                     Column {
                         topic.facts.forEachIndexed { i, fact ->
                             if (i > 0) {
-                                Spacer(Modifier.height(10.dp))
+                                Spacer(Modifier.height(12.dp))
                                 DividerLine()
-                                Spacer(Modifier.height(10.dp))
+                                Spacer(Modifier.height(12.dp))
                             }
-                            Text(
-                                fact, color = C.Text, fontFamily = ElitFont,
-                                fontSize = 14.sp * scale, lineHeight = 20.sp * scale
-                            )
+                            Row {
+                                Box(
+                                    Modifier
+                                        .padding(top = 6.dp)
+                                        .size(8.dp)
+                                        .clip(CircleShape)
+                                        .background(C.Green)
+                                )
+                                Spacer(Modifier.width(10.dp))
+                                Text(
+                                    fact, color = C.Text, fontFamily = ElitFont,
+                                    fontSize = 14.sp * scale, lineHeight = 20.sp * scale,
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
                         }
                     }
                 }
@@ -444,31 +547,38 @@ fun TopicScreen(vm: AppViewModel, nav: NavController, topicId: String) {
 
         if (topic.authors.isNotEmpty()) {
             item {
-                SectionLabel("Authors & works")
-                Spacer(Modifier.height(8.dp))
+                SectionHeader("Authors & works")
+                Spacer(Modifier.height(10.dp))
                 Panel(Modifier.fillMaxWidth()) {
                     Column {
                         topic.authors.forEachIndexed { i, a ->
                             if (i > 0) {
-                                Spacer(Modifier.height(10.dp))
+                                Spacer(Modifier.height(12.dp))
                                 DividerLine()
-                                Spacer(Modifier.height(10.dp))
+                                Spacer(Modifier.height(12.dp))
                             }
-                            Text(
-                                a.name, color = C.Text, fontFamily = ElitFont,
-                                fontSize = 15.sp, fontWeight = FontWeight.SemiBold
-                            )
-                            if (a.works.isNotEmpty()) {
-                                Text(
-                                    a.works.joinToString(" · "),
-                                    color = C.Secondary, fontFamily = ElitFont, fontSize = 13.sp
-                                )
-                            }
-                            if (a.note.isNotBlank()) {
-                                Text(
-                                    a.note, color = C.Tertiary, fontFamily = ElitFont,
-                                    fontSize = 12.sp, lineHeight = 17.sp
-                                )
+                            Row {
+                                IconCircle(a.name.take(1).uppercase(), pastelFor(i), 42)
+                                Spacer(Modifier.width(12.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text(
+                                        a.name, color = C.Text, fontFamily = ElitFont,
+                                        fontSize = 15.sp, fontWeight = FontWeight.Bold
+                                    )
+                                    if (a.works.isNotEmpty()) {
+                                        Text(
+                                            a.works.joinToString(" · "),
+                                            color = C.Secondary, fontFamily = ElitFont, fontSize = 13.sp,
+                                            lineHeight = 18.sp
+                                        )
+                                    }
+                                    if (a.note.isNotBlank()) {
+                                        Text(
+                                            a.note, color = C.Tertiary, fontFamily = ElitFont,
+                                            fontSize = 12.sp, lineHeight = 17.sp
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
@@ -478,9 +588,9 @@ fun TopicScreen(vm: AppViewModel, nav: NavController, topicId: String) {
 
         if (topic.examNotes.isNotEmpty()) {
             item {
-                SectionLabel("Exam notes")
-                Spacer(Modifier.height(8.dp))
-                Panel(Modifier.fillMaxWidth()) {
+                SectionHeader("Exam notes")
+                Spacer(Modifier.height(10.dp))
+                Panel(Modifier.fillMaxWidth(), background = Color(0xFFFFF4E0)) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         topic.examNotes.forEach { n ->
                             Text(
@@ -495,13 +605,13 @@ fun TopicScreen(vm: AppViewModel, nav: NavController, topicId: String) {
 
         if (topic.confused.isNotEmpty()) {
             item {
-                SectionLabel("Commonly confused")
-                Spacer(Modifier.height(8.dp))
-                Panel(Modifier.fillMaxWidth()) {
+                SectionHeader("Commonly confused")
+                Spacer(Modifier.height(10.dp))
+                Panel(Modifier.fillMaxWidth(), background = C.PinkSoft) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         topic.confused.forEach { n ->
                             Text(
-                                "!  $n", color = C.Secondary, fontFamily = ElitFont,
+                                "!  $n", color = C.Text, fontFamily = ElitFont,
                                 fontSize = 13.sp * scale, lineHeight = 19.sp * scale
                             )
                         }
@@ -512,12 +622,14 @@ fun TopicScreen(vm: AppViewModel, nav: NavController, topicId: String) {
 
         if (topic.terms.isNotEmpty()) {
             item {
-                SectionLabel("Key terms")
-                Spacer(Modifier.height(8.dp))
+                SectionHeader("Key terms")
+                Spacer(Modifier.height(10.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    topic.terms.chunked(3).forEach { rowTerms ->
+                    topic.terms.chunked(3).forEachIndexed { rowIdx, rowTerms ->
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            rowTerms.forEach { Chip(it) }
+                            rowTerms.forEachIndexed { i, term ->
+                                TagChip(term, pastelFor(rowIdx * 3 + i))
+                            }
                         }
                     }
                 }
@@ -525,37 +637,40 @@ fun TopicScreen(vm: AppViewModel, nav: NavController, topicId: String) {
         }
 
         item {
-            SectionLabel("Source")
-            Spacer(Modifier.height(8.dp))
             Panel(Modifier.fillMaxWidth()) {
-                Column {
-                    Text(
-                        "Source book PDF pp.${topic.pageStart}–${topic.pageEnd} · ${topic.verification}",
-                        color = C.Text, fontFamily = ElitFont, fontSize = 14.sp
-                    )
-                    Text(
-                        "Printed page = PDF page − 1. Book errors are flagged, never silently corrected.",
-                        color = C.Tertiary, fontFamily = ElitFont, fontSize = 12.sp
-                    )
-                    Spacer(Modifier.height(10.dp))
-                    PillButton("Read source pages") {
-                        nav.navigate("pageText/${topic.pageStart}")
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconCircle("▤", C.MintChip, 46)
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            "Keep reading", color = C.Text, fontFamily = ElitFont,
+                            fontSize = 16.sp, fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            "Open the reading pages for this topic.",
+                            color = C.Secondary, fontFamily = ElitFont, fontSize = 12.sp
+                        )
                     }
+                    PillButton("Open") { nav.navigate("pageText/${topic.pageStart}") }
                 }
             }
         }
 
         item {
-            SectionLabel("Your note")
-            Spacer(Modifier.height(8.dp))
-            NoteField(
-                value = noteDraft,
-                onValueChange = { noteDraft = it },
-                placeholder = "Write your own note for this topic…"
-            )
+            SectionHeader("Your note")
             Spacer(Modifier.height(10.dp))
-            PillButton("Save note") {
-                vm.saveNote("topic:${topic.id}", topic.title, noteDraft)
+            Panel(Modifier.fillMaxWidth()) {
+                Column {
+                    NoteField(
+                        value = noteDraft,
+                        onValueChange = { noteDraft = it },
+                        placeholder = "Write your own note for this topic…"
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    PillButton("Save note", primary = true) {
+                        vm.saveNote("topic:${topic.id}", topic.title, noteDraft)
+                    }
+                }
             }
         }
 
@@ -563,9 +678,9 @@ fun TopicScreen(vm: AppViewModel, nav: NavController, topicId: String) {
             PillButton(
                 "Practice this topic · $mcqCount MCQs",
                 Modifier.fillMaxWidth(),
-                primary = true
+                accent = true
             ) { nav.navigate("quizSession/topic/${topic.id}") }
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(14.dp))
         }
     }
 }

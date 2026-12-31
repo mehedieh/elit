@@ -10,6 +10,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,10 +22,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
@@ -41,10 +47,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
@@ -124,29 +134,36 @@ fun ReaderScreen(vm: AppViewModel, nav: NavController) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            Spacer(Modifier.height(16.dp))
-            ScreenHeader("PDF Library", "Source book text + your imported PDFs", onBack = { nav.popBackStack() })
+            Spacer(Modifier.height(12.dp))
+            ScreenHeader("PDF Library", "Reading pages & your imported PDFs", onBack = { nav.popBackStack() })
         }
         item {
-            Panel(Modifier.fillMaxWidth()) {
+            Panel(Modifier.fillMaxWidth(), background = C.LavenderSoft) {
                 Column {
-                    Text(
-                        "Source Book", color = C.Text,
-                        fontFamily = ElitFont, fontSize = 17.sp, fontWeight = FontWeight.SemiBold
-                    )
-                    Text(
-                        "${content.sourcePdfPages} PDF pages · searchable text bundled",
-                        color = C.Secondary, fontFamily = ElitFont, fontSize = 13.sp
-                    )
-                    Spacer(Modifier.height(8.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconCircle("▤", Color.White, 48)
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                "ELit reading pages", color = C.Text,
+                                fontFamily = ElitFont, fontSize = 18.sp, fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                "${content.pages.size} pages · searchable text included",
+                                color = C.Secondary, fontFamily = ElitFont, fontSize = 13.sp
+                            )
+                        }
+                        TagChip("Offline", C.MintChip)
+                    }
+                    Spacer(Modifier.height(14.dp))
                     ThinProgress(
                         if (content.sourcePdfPages == 0) 0f
                         else prefs.lastSourcePage.toFloat() / content.sourcePdfPages.toFloat()
                     )
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(Modifier.height(8.dp))
                     Text(
-                        "Last read: PDF p.${prefs.lastSourcePage}",
-                        color = C.Tertiary, fontFamily = ElitFont, fontSize = 12.sp
+                        "Last read: page ${prefs.lastSourcePage}",
+                        color = C.Secondary, fontFamily = ElitFont, fontSize = 12.sp
                     )
                     Spacer(Modifier.height(12.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -160,8 +177,10 @@ fun ReaderScreen(vm: AppViewModel, nav: NavController) {
         }
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                SectionLabel("Your PDFs", Modifier.weight(1f))
-                PillButton("Import PDF") { importer.launch(arrayOf("application/pdf")) }
+                SectionHeader("Your PDFs", Modifier.weight(1f))
+                PillButton("Import PDF", accent = true) {
+                    importer.launch(arrayOf("application/pdf"))
+                }
             }
             if (message != null) {
                 Spacer(Modifier.height(8.dp))
@@ -176,18 +195,24 @@ fun ReaderScreen(vm: AppViewModel, nav: NavController) {
                 )
             }
         }
-        items(pdfDocs) { doc ->
+        itemsIndexed(pdfDocs) { i, doc ->
             Panel(Modifier.fillMaxWidth()) {
                 Column {
-                    Text(
-                        doc.name, color = C.Text, fontFamily = ElitFont,
-                        fontSize = 16.sp, fontWeight = FontWeight.SemiBold
-                    )
-                    Text(
-                        "${doc.pageCount} pages · last read page ${doc.lastPage + 1}",
-                        color = C.Secondary, fontFamily = ElitFont, fontSize = 13.sp
-                    )
-                    Spacer(Modifier.height(8.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconCircle("▦", pastelFor(i), 46)
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                doc.name, color = C.Text, fontFamily = ElitFont,
+                                fontSize = 16.sp, fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                "${doc.pageCount} pages · last read page ${doc.lastPage + 1}",
+                                color = C.Secondary, fontFamily = ElitFont, fontSize = 13.sp
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(12.dp))
                     ThinProgress(
                         if (doc.pageCount == 0) 0f
                         else (doc.lastPage + 1).toFloat() / doc.pageCount.toFloat()
@@ -202,7 +227,7 @@ fun ReaderScreen(vm: AppViewModel, nav: NavController) {
                 }
             }
         }
-        item { Spacer(Modifier.height(16.dp)) }
+        item { Spacer(Modifier.height(10.dp)) }
     }
 }
 
@@ -237,33 +262,33 @@ fun PageTextScreen(vm: AppViewModel, nav: NavController, startPage: Int) {
             .background(C.Bg)
             .padding(horizontal = 20.dp)
     ) {
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(12.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             CircleButton("‹") { nav.popBackStack() }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    "Source book · PDF p.$page", color = C.Text, fontFamily = ElitFont,
-                    fontSize = 18.sp, fontWeight = FontWeight.SemiBold
+                    "Reading · page $page", color = C.Text, fontFamily = ElitFont,
+                    fontSize = 19.sp, fontWeight = FontWeight.Bold
                 )
                 Text(
-                    "Printed p.${page - 1} · English text; Bangla in source is legacy-encoded",
-                    color = C.Tertiary, fontFamily = ElitFont, fontSize = 11.sp
+                    "ELit reading pages",
+                    color = C.Secondary, fontFamily = ElitFont, fontSize = 12.sp
                 )
             }
             CircleButton(if (bookmarked) "★" else "☆", selected = bookmarked) {
-                vm.toggleBookmark("page", page.toString(), "Source book PDF p.$page")
+                vm.toggleBookmark("page", page.toString(), "Reading page $page")
             }
         }
-        Spacer(Modifier.height(12.dp))
-        SearchField(query, { query = it }, "Search all source book pages…")
+        Spacer(Modifier.height(14.dp))
+        SearchField(query, { query = it }, "Search all reading pages…")
         if (matches.isNotEmpty()) {
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(10.dp))
             Text(
                 "${matches.size} pages match — tap to jump:",
                 color = C.Secondary, fontFamily = ElitFont, fontSize = 12.sp
             )
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(8.dp))
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 matches.chunked(6).take(2).forEach { rowPages ->
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -274,32 +299,36 @@ fun PageTextScreen(vm: AppViewModel, nav: NavController, startPage: Int) {
                 }
             }
         }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(14.dp))
         ThinProgress(if (maxPage == 0) 0f else page.toFloat() / maxPage.toFloat())
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(14.dp))
 
         Box(Modifier.weight(1f)) {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Panel(Modifier.fillMaxWidth()) {
                     Text(
-                        pageText?.text?.ifBlank { "No extractable English text on this page." }
+                        pageText?.text?.ifBlank { "No readable text on this page." }
                             ?: "No text for this page (cover or image-only page).",
                         color = C.Text, fontFamily = ElitFont,
                         fontSize = 15.sp * prefs.fontScale,
                         lineHeight = 23.sp * prefs.fontScale
                     )
                 }
-                Spacer(Modifier.height(14.dp))
-                SectionLabel("Page note / highlight")
-                Spacer(Modifier.height(8.dp))
-                NoteField(
-                    value = noteDraft,
-                    onValueChange = { noteDraft = it },
-                    placeholder = "Save a note or paste a highlighted passage…"
-                )
+                Spacer(Modifier.height(16.dp))
+                SectionHeader("Page note / highlight")
                 Spacer(Modifier.height(10.dp))
-                PillButton("Save note") {
-                    vm.saveNote("page:$page", "Source book PDF p.$page", noteDraft)
+                Panel(Modifier.fillMaxWidth()) {
+                    Column {
+                        NoteField(
+                            value = noteDraft,
+                            onValueChange = { noteDraft = it },
+                            placeholder = "Save a note or paste a highlighted passage…"
+                        )
+                        Spacer(Modifier.height(12.dp))
+                        PillButton("Save note", primary = true) {
+                            vm.saveNote("page:$page", "Reading page $page", noteDraft)
+                        }
+                    }
                 }
                 Spacer(Modifier.height(14.dp))
             }
@@ -315,7 +344,7 @@ fun PageTextScreen(vm: AppViewModel, nav: NavController, startPage: Int) {
             }
             Text(
                 "$page / $maxPage", color = C.Secondary,
-                fontFamily = ElitFont, fontSize = 13.sp
+                fontFamily = ElitFont, fontSize = 13.sp, fontWeight = FontWeight.SemiBold
             )
             PillButton("Next ›", Modifier.weight(1f), primary = true) {
                 if (page < maxPage) page++
@@ -395,14 +424,14 @@ fun PdfViewScreen(vm: AppViewModel, nav: NavController, uriString: String) {
             .background(C.Bg)
             .padding(horizontal = 20.dp)
     ) {
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(12.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             CircleButton("‹") { nav.popBackStack() }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(
                     doc?.name ?: "PDF", color = C.Text, fontFamily = ElitFont,
-                    fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1
+                    fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1
                 )
                 Text(
                     "Page ${page + 1} of $pageCount",
@@ -420,9 +449,9 @@ fun PdfViewScreen(vm: AppViewModel, nav: NavController, uriString: String) {
                 )
             }
         }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(14.dp))
         ThinProgress(if (pageCount == 0) 0f else (page + 1).toFloat() / pageCount.toFloat())
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(14.dp))
 
         Box(Modifier.weight(1f)) {
             when {
@@ -439,19 +468,24 @@ fun PdfViewScreen(vm: AppViewModel, nav: NavController, uriString: String) {
                             bitmap = bitmap!!.asImageBitmap(),
                             contentDescription = "PDF page ${page + 1}",
                             contentScale = ContentScale.FillWidth,
-                            modifier = Modifier.width((360 * zoom).dp)
+                            modifier = Modifier
+                                .width((360 * zoom).dp)
+                                .shadow(3.dp, RoundedCornerShape(16.dp))
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(Color.White)
+                                .border(1.dp, C.Border, RoundedCornerShape(16.dp))
                         )
-                        Spacer(Modifier.height(14.dp))
-                        SectionLabel("Page note / highlight")
-                        Spacer(Modifier.height(8.dp))
+                        Spacer(Modifier.height(16.dp))
+                        SectionHeader("Page note / highlight")
+                        Spacer(Modifier.height(10.dp))
                         NoteField(
                             value = noteDraft,
                             onValueChange = { noteDraft = it },
                             placeholder = "Save a note for this page…",
                             modifier = Modifier.width(360.dp)
                         )
-                        Spacer(Modifier.height(10.dp))
-                        PillButton("Save note") {
+                        Spacer(Modifier.height(12.dp))
+                        PillButton("Save note", primary = true) {
                             vm.saveNote(
                                 refId,
                                 "${doc?.name ?: "PDF"} · page ${page + 1}",
@@ -472,7 +506,7 @@ fun PdfViewScreen(vm: AppViewModel, nav: NavController, uriString: String) {
             PillButton("‹ Prev", Modifier.weight(1f)) { if (page > 0) page-- }
             Text(
                 "${page + 1} / $pageCount", color = C.Secondary,
-                fontFamily = ElitFont, fontSize = 13.sp
+                fontFamily = ElitFont, fontSize = 13.sp, fontWeight = FontWeight.SemiBold
             )
             PillButton("Next ›", Modifier.weight(1f), primary = true) {
                 if (page < pageCount - 1) page++
@@ -509,8 +543,8 @@ fun SearchScreen(vm: AppViewModel, nav: NavController) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            Spacer(Modifier.height(16.dp))
-            ScreenHeader("Search", "Topics, questions, cards & source book pages", onBack = { nav.popBackStack() })
+            Spacer(Modifier.height(12.dp))
+            ScreenHeader("Search", "Topics, questions, cards & reading pages", onBack = { nav.popBackStack() })
             Spacer(Modifier.height(14.dp))
             SearchField(query, { query = it }, "Author, work, period, term…")
         }
@@ -523,11 +557,13 @@ fun SearchScreen(vm: AppViewModel, nav: NavController) {
             }
         }
         if (topicHits.isNotEmpty()) {
-            item { SectionLabel("Topics") }
-            items(topicHits) { topic -> TopicRow(vm, topic) { nav.navigate("topic/${topic.id}") } }
+            item { SectionHeader("Topics") }
+            itemsIndexed(topicHits) { i, topic ->
+                TopicRow(vm, topic, i) { nav.navigate("topic/${topic.id}") }
+            }
         }
         if (mcqHits.isNotEmpty()) {
-            item { SectionLabel("Questions") }
+            item { SectionHeader("Questions") }
             items(mcqHits) { mcq ->
                 Panel(
                     Modifier.fillMaxWidth(),
@@ -536,24 +572,22 @@ fun SearchScreen(vm: AppViewModel, nav: NavController) {
                     Column {
                         Text(
                             mcq.question, color = C.Text, fontFamily = ElitFont,
-                            fontSize = 14.sp, lineHeight = 19.sp
+                            fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold
                         )
-                        Text(
-                            "Answer: ${mcq.options[mcq.answer]} · PDF p.${mcq.page}",
-                            color = C.Secondary, fontFamily = ElitFont, fontSize = 12.sp
-                        )
+                        Spacer(Modifier.height(8.dp))
+                        TagChip("Answer: ${mcq.options[mcq.answer]}", C.MintChip)
                     }
                 }
             }
         }
         if (cardHits.isNotEmpty()) {
-            item { SectionLabel("Flashcards") }
+            item { SectionHeader("Flashcards") }
             items(cardHits) { card ->
                 Panel(Modifier.fillMaxWidth(), onClick = { nav.navigate("flashcards") }) {
                     Column {
                         Text(
                             card.front, color = C.Text, fontFamily = ElitFont,
-                            fontSize = 14.sp, fontWeight = FontWeight.SemiBold
+                            fontSize = 14.sp, fontWeight = FontWeight.Bold
                         )
                         Text(
                             card.back, color = C.Secondary, fontFamily = ElitFont, fontSize = 13.sp
@@ -563,7 +597,7 @@ fun SearchScreen(vm: AppViewModel, nav: NavController) {
             }
         }
         if (pageHits.isNotEmpty()) {
-            item { SectionLabel("Source book pages") }
+            item { SectionHeader("Reading pages") }
             items(pageHits) { p ->
                 val idx = p.text.lowercase().indexOf(q)
                 val snippet = if (idx >= 0) {
@@ -573,10 +607,8 @@ fun SearchScreen(vm: AppViewModel, nav: NavController) {
                 } else p.text.take(160)
                 Panel(Modifier.fillMaxWidth(), onClick = { nav.navigate("pageText/${p.page}") }) {
                     Column {
-                        Text(
-                            "PDF p.${p.page}", color = C.Text, fontFamily = ElitFont,
-                            fontSize = 14.sp, fontWeight = FontWeight.SemiBold
-                        )
+                        TagChip("Page ${p.page}", C.Lavender)
+                        Spacer(Modifier.height(8.dp))
                         Text(
                             snippet, color = C.Secondary, fontFamily = ElitFont,
                             fontSize = 12.sp, lineHeight = 17.sp
@@ -588,9 +620,9 @@ fun SearchScreen(vm: AppViewModel, nav: NavController) {
         if (q.length >= 2 && topicHits.isEmpty() && mcqHits.isEmpty() &&
             cardHits.isEmpty() && pageHits.isEmpty()
         ) {
-            item { EmptyState("No results", "Nothing in the source book matches \"$query\".") }
+            item { EmptyState("No results", "Nothing matches \"$query\" yet. Try another spelling.") }
         }
-        item { Spacer(Modifier.height(16.dp)) }
+        item { Spacer(Modifier.height(10.dp)) }
     }
 }
 
@@ -608,10 +640,10 @@ fun BookmarksScreen(vm: AppViewModel, nav: NavController) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(12.dp))
             ScreenHeader("Bookmarks & Notes", "Saved on this device", onBack = { nav.popBackStack() })
         }
-        item { SectionLabel("Bookmarks · ${bookmarks.size}") }
+        item { SectionHeader("Bookmarks · ${bookmarks.size}") }
         if (bookmarks.isEmpty()) {
             item {
                 EmptyState(
@@ -620,7 +652,7 @@ fun BookmarksScreen(vm: AppViewModel, nav: NavController) {
                 )
             }
         }
-        items(bookmarks) { b ->
+        itemsIndexed(bookmarks) { i, b ->
             Panel(
                 Modifier.fillMaxWidth(),
                 onClick = {
@@ -637,32 +669,34 @@ fun BookmarksScreen(vm: AppViewModel, nav: NavController) {
                 }
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconCircle("★", pastelFor(i), 44)
+                    Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(
                             b.title, color = C.Text, fontFamily = ElitFont,
-                            fontSize = 14.sp, lineHeight = 19.sp
+                            fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold
                         )
-                        Text(
-                            b.type.uppercase(), color = C.Tertiary, fontFamily = ElitFont,
-                            fontSize = 10.sp, letterSpacing = 1.5.sp
-                        )
+                        Spacer(Modifier.height(4.dp))
+                        TagChip(b.type.uppercase(), pastelFor(i + 1))
                     }
+                    Spacer(Modifier.width(8.dp))
                     CircleButton("✕") { vm.toggleBookmark(b.type, b.refId, b.title) }
                 }
             }
         }
-        item { SectionLabel("Your notes · ${notes.size}") }
+        item { SectionHeader("Your notes · ${notes.size}") }
         items(notes) { n ->
             Panel(Modifier.fillMaxWidth()) {
                 Column {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             n.title, color = C.Text, fontFamily = ElitFont,
-                            fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+                            fontSize = 14.sp, fontWeight = FontWeight.Bold,
                             modifier = Modifier.weight(1f)
                         )
                         CircleButton("✕") { vm.deleteNote(n.id) }
                     }
+                    Spacer(Modifier.height(6.dp))
                     Text(
                         n.body, color = C.Secondary, fontFamily = ElitFont,
                         fontSize = 13.sp, lineHeight = 19.sp
@@ -671,21 +705,25 @@ fun BookmarksScreen(vm: AppViewModel, nav: NavController) {
             }
         }
         item {
-            SectionLabel("New personal note")
-            Spacer(Modifier.height(8.dp))
-            NoteField(newNote, { newNote = it }, "Write a note…")
+            SectionHeader("New personal note")
             Spacer(Modifier.height(10.dp))
-            PillButton("Save note", primary = true) {
-                if (newNote.isNotBlank()) {
-                    vm.saveNote(
-                        "personal:${System.currentTimeMillis()}",
-                        "Personal note", newNote
-                    )
-                    newNote = ""
+            Panel(Modifier.fillMaxWidth()) {
+                Column {
+                    NoteField(newNote, { newNote = it }, "Write a note…")
+                    Spacer(Modifier.height(12.dp))
+                    PillButton("Save note", primary = true) {
+                        if (newNote.isNotBlank()) {
+                            vm.saveNote(
+                                "personal:${System.currentTimeMillis()}",
+                                "Personal note", newNote
+                            )
+                            newNote = ""
+                        }
+                    }
                 }
             }
         }
-        item { Spacer(Modifier.height(16.dp)) }
+        item { Spacer(Modifier.height(10.dp)) }
     }
 }
 
@@ -717,11 +755,11 @@ fun StatsScreen(vm: AppViewModel, nav: NavController) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(12.dp))
             ScreenHeader("Statistics", "Your progress, stored locally", onBack = { nav.popBackStack() })
         }
         item {
-            Panel(Modifier.fillMaxWidth()) {
+            Panel(Modifier.fillMaxWidth(), background = C.Mint) {
                 Column {
                     Row(Modifier.fillMaxWidth()) {
                         StatCell("${attempts.size}", "Attempted", Modifier.weight(1f))
@@ -748,23 +786,24 @@ fun StatsScreen(vm: AppViewModel, nav: NavController) {
             }
         }
         if (topicStats.isNotEmpty()) {
-            item { SectionLabel("Topic-wise performance") }
+            item { SectionHeader("Topic-wise performance") }
             item {
                 Panel(Modifier.fillMaxWidth()) {
-                    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         topicStats.forEach { (topic, total, pct) ->
                             Column {
-                                Row {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(
                                         topic.title, color = C.Text, fontFamily = ElitFont,
-                                        fontSize = 14.sp, modifier = Modifier.weight(1f)
+                                        fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+                                        modifier = Modifier.weight(1f)
                                     )
-                                    Text(
-                                        "$pct% · $total", color = C.Secondary,
-                                        fontFamily = ElitFont, fontSize = 12.sp
+                                    TagChip(
+                                        "$pct% · $total",
+                                        if (pct < 60) C.PinkChip else C.MintChip
                                     )
                                 }
-                                Spacer(Modifier.height(6.dp))
+                                Spacer(Modifier.height(7.dp))
                                 ThinProgress(pct / 100f)
                             }
                         }
@@ -773,47 +812,81 @@ fun StatsScreen(vm: AppViewModel, nav: NavController) {
             }
             val weak = topicStats.filter { it.second >= 3 && it.third < 60 }
             if (weak.isNotEmpty()) {
-                item { SectionLabel("Weak topics — revise these") }
+                item { SectionHeader("Weak topics — revise these") }
                 items(weak) { (topic, _, pct) ->
                     Panel(
                         Modifier.fillMaxWidth(),
                         onClick = { nav.navigate("quizSession/topic/${topic.id}") }
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
+                            IconCircle("⟳", C.PinkChip, 44)
+                            Spacer(Modifier.width(12.dp))
                             Text(
                                 topic.title, color = C.Text, fontFamily = ElitFont,
-                                fontSize = 15.sp, modifier = Modifier.weight(1f)
+                                fontSize = 15.sp, fontWeight = FontWeight.Bold,
+                                modifier = Modifier.weight(1f)
                             )
-                            Chip("$pct%")
+                            TagChip("$pct%", C.PinkChip)
                         }
                     }
                 }
             }
         }
         if (sessions.isNotEmpty()) {
-            item { SectionLabel("Practice history") }
-            items(sessions.take(20)) { s ->
+            item { SectionHeader("Practice history") }
+            itemsIndexed(sessions.take(20)) { i, s ->
                 Panel(Modifier.fillMaxWidth()) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconCircle("◎", pastelFor(i), 44)
+                        Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text(
                                 s.mode.replaceFirstChar { it.uppercase() } +
                                     if (s.topicId != "all") {
                                         " · " + (content.topic(s.topicId)?.title ?: s.topicId)
                                     } else "",
-                                color = C.Text, fontFamily = ElitFont, fontSize = 14.sp
+                                color = C.Text, fontFamily = ElitFont, fontSize = 14.sp,
+                                fontWeight = FontWeight.SemiBold
                             )
                             Text(
                                 fmt.format(Date(s.ts)), color = C.Tertiary,
                                 fontFamily = ElitFont, fontSize = 12.sp
                             )
                         }
-                        Chip("${s.correct}/${s.total}")
+                        TagChip("${s.correct}/${s.total}", C.Lavender)
                     }
                 }
             }
         }
-        item { Spacer(Modifier.height(16.dp)) }
+        item { Spacer(Modifier.height(10.dp)) }
+    }
+}
+
+@Composable
+private fun SettingRow(
+    glyph: String,
+    iconBg: Color,
+    title: String,
+    subtitle: String,
+    onClick: (() -> Unit)? = null,
+    trailing: @Composable (() -> Unit)? = null
+) {
+    var m = Modifier.fillMaxWidth()
+    if (onClick != null) m = m.clickable { onClick() }
+    Row(m, verticalAlignment = Alignment.CenterVertically) {
+        IconCircle(glyph, iconBg, 44)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                title, color = C.Text, fontFamily = ElitFont,
+                fontSize = 15.sp, fontWeight = FontWeight.Bold
+            )
+            Text(subtitle, color = C.Secondary, fontFamily = ElitFont, fontSize = 12.sp)
+        }
+        if (trailing != null) trailing()
+        else if (onClick != null) {
+            Text("›", color = C.Tertiary, fontFamily = ElitFont, fontSize = 20.sp)
+        }
     }
 }
 
@@ -857,201 +930,300 @@ fun SettingsScreen(vm: AppViewModel, nav: NavController) {
     LazyColumn(
         Modifier
             .fillMaxSize()
-            .background(C.Bg)
-            .padding(horizontal = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+            .background(C.Bg),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        // Pastel purple profile header with an overlapping white card.
         item {
-            Spacer(Modifier.height(18.dp))
-            ScreenHeader("Settings", "ELit — English Literature")
+            Box(Modifier.fillMaxWidth()) {
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(196.dp)
+                        .clip(RoundedCornerShape(bottomStart = 36.dp, bottomEnd = 36.dp))
+                        .background(C.PurpleDeep)
+                )
+                Column(Modifier.fillMaxWidth()) {
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 20.dp)
+                            .padding(top = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                "Settings", color = Color.White, fontFamily = ElitFont,
+                                fontSize = 28.sp, fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                "Make ELit yours",
+                                color = Color.White.copy(alpha = 0.85f),
+                                fontFamily = ElitFont, fontSize = 13.sp
+                            )
+                        }
+                        CircleButton("★", onClick = { nav.navigate("bookmarks") })
+                        Spacer(Modifier.width(10.dp))
+                        CircleButton("⌕") { nav.navigate("search") }
+                    }
+                    Spacer(Modifier.height(34.dp))
+                    Panel(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 20.dp)
+                    ) {
+                        Column {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Box(
+                                    Modifier
+                                        .size(56.dp)
+                                        .clip(CircleShape)
+                                        .background(C.LavenderSoft),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    LogoMark(Modifier.size(46.dp))
+                                }
+                                Spacer(Modifier.width(14.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text(
+                                        "ELit", color = C.Text, fontFamily = ElitFont,
+                                        fontSize = 21.sp, fontWeight = FontWeight.Bold
+                                    )
+                                    Text(
+                                        "English Literature · BCS Preparation",
+                                        color = C.Secondary, fontFamily = ElitFont, fontSize = 12.sp
+                                    )
+                                    Spacer(Modifier.height(5.dp))
+                                    TagChip("Developer: Mehedi", C.Lavender)
+                                }
+                            }
+                            Spacer(Modifier.height(14.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                TagChip("${content.topics.size} topics", C.MintChip)
+                                TagChip("${content.mcqs.size} MCQs", C.YellowChip)
+                                TagChip("${content.flashcards.size} flashcards", C.PinkChip)
+                            }
+                        }
+                    }
+                }
+            }
         }
+
         if (message != null) {
             item {
+                Panel(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp),
+                    background = C.MintSoft
+                ) {
+                    Text(
+                        message!!, color = C.Text, fontFamily = ElitFont,
+                        fontSize = 14.sp, fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
+        }
+
+        item {
+            Column(Modifier.padding(horizontal = 20.dp)) {
+                SectionHeader("Learning")
+                Spacer(Modifier.height(10.dp))
                 Panel(Modifier.fillMaxWidth()) {
-                    Text(message!!, color = C.Text, fontFamily = ElitFont, fontSize = 14.sp)
-                }
-            }
-        }
-        item {
-            SectionLabel("Explanation language")
-            Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Chip("English + বাংলা", selected = prefs.language == "bilingual") {
-                    vm.setLanguage("bilingual")
-                }
-                Chip("English", selected = prefs.language == "english") {
-                    vm.setLanguage("english")
-                }
-                Chip("বাংলা", selected = prefs.language == "bangla") {
-                    vm.setLanguage("bangla")
-                }
-            }
-            Spacer(Modifier.height(14.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        "বাংলা ব্যাখ্যা first", color = C.Text,
-                        fontFamily = ElitFont, fontSize = 15.sp
-                    )
-                    Text(
-                        "Show the Bangla explanation above English",
-                        color = C.Secondary, fontFamily = ElitFont, fontSize = 12.sp
-                    )
-                }
-                Switch(
-                    checked = prefs.banglaFirst,
-                    onCheckedChange = { vm.setBanglaFirst(it) },
-                    colors = SwitchDefaults.colors(
-                        checkedThumbColor = C.OnWhite,
-                        checkedTrackColor = C.Text,
-                        uncheckedThumbColor = C.Secondary,
-                        uncheckedTrackColor = C.Panel2,
-                        uncheckedBorderColor = C.Border
-                    )
-                )
-            }
-        }
-        item {
-            SectionLabel("Reading font size · ${(prefs.fontScale * 100).toInt()}%")
-            Spacer(Modifier.height(4.dp))
-            Slider(
-                value = prefs.fontScale,
-                onValueChange = { vm.setFontScale(it) },
-                valueRange = 0.85f..1.35f,
-                colors = SliderDefaults.colors(
-                    thumbColor = C.Text,
-                    activeTrackColor = C.Text,
-                    inactiveTrackColor = C.Track
-                )
-            )
-            Text(
-                "নমুনা: Romantic যুগে কল্পনা ও প্রকৃতির প্রতি ভালোবাসা সাহিত্যের কেন্দ্রে ছিল।",
-                color = C.Secondary, fontFamily = ElitFont,
-                fontSize = 15.sp * prefs.fontScale,
-                lineHeight = 23.sp * prefs.fontScale
-            )
-        }
-        item {
-            SectionLabel("PDF management")
-            Spacer(Modifier.height(8.dp))
-            Panel(Modifier.fillMaxWidth(), onClick = { nav.navigate("reader") }) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            "PDF Library", color = C.Text, fontFamily = ElitFont,
-                            fontSize = 15.sp, fontWeight = FontWeight.SemiBold
+                    Column {
+                        SettingRow(
+                            "অ", C.Lavender,
+                            "Explanation language",
+                            "Choose how topic explanations are shown"
                         )
-                        Text(
-                            "Source book + ${pdfDocs.size} imported PDF(s)",
-                            color = C.Secondary, fontFamily = ElitFont, fontSize = 12.sp
-                        )
-                    }
-                    Text("›", color = C.Tertiary, fontFamily = ElitFont, fontSize = 20.sp)
-                }
-            }
-        }
-        item {
-            SectionLabel("Backup")
-            Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                PillButton("Export backup", Modifier.weight(1f)) {
-                    exporter.launch("elit-backup.json")
-                }
-                PillButton("Import backup", Modifier.weight(1f)) {
-                    importer.launch(arrayOf("application/json"))
-                }
-            }
-            Spacer(Modifier.height(6.dp))
-            Text(
-                "Bookmarks, notes, attempts and history as JSON. No account, no cloud.",
-                color = C.Tertiary, fontFamily = ElitFont, fontSize = 12.sp
-            )
-        }
-        item {
-            SectionLabel("Progress")
-            Spacer(Modifier.height(8.dp))
-            if (!confirmClear) {
-                PillButton("Clear practice progress") { confirmClear = true }
-            } else {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    PillButton("Yes, clear it", primary = true) {
-                        vm.clearProgress()
-                        confirmClear = false
-                        message = "Practice progress cleared."
-                    }
-                    PillButton("Keep it") { confirmClear = false }
-                }
-            }
-        }
-        item {
-            SectionLabel("Developer")
-            Spacer(Modifier.height(8.dp))
-            Panel(Modifier.fillMaxWidth()) {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(
-                        "Mehedi", color = C.Text, fontFamily = ElitFont,
-                        fontSize = 16.sp, fontWeight = FontWeight.SemiBold
-                    )
-                    Text(
-                        "Developer of ELit — English Literature",
-                        color = C.Secondary, fontFamily = ElitFont, fontSize = 13.sp
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        PillButton("GitHub · mehedieh") {
-                            try {
-                                context.startActivity(
-                                    Intent(
-                                        Intent.ACTION_VIEW,
-                                        Uri.parse("https://github.com/mehedieh")
-                                    )
-                                )
-                            } catch (e: Exception) {
-                                message = "Could not open the browser."
+                        Spacer(Modifier.height(14.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Chip("English + বাংলা", selected = prefs.language == "bilingual") {
+                                vm.setLanguage("bilingual")
+                            }
+                            Chip("English", selected = prefs.language == "english") {
+                                vm.setLanguage("english")
+                            }
+                            Chip("বাংলা", selected = prefs.language == "bangla") {
+                                vm.setLanguage("bangla")
                             }
                         }
-                        PillButton("Repository · elit") {
-                            try {
-                                context.startActivity(
-                                    Intent(
-                                        Intent.ACTION_VIEW,
-                                        Uri.parse("https://github.com/mehedieh/elit")
-                                    )
+                        Spacer(Modifier.height(16.dp))
+                        DividerLine()
+                        Spacer(Modifier.height(16.dp))
+                        SettingRow(
+                            "⇅", C.MintChip,
+                            "বাংলা ব্যাখ্যা first",
+                            "Show the Bangla explanation above English"
+                        ) {
+                            Switch(
+                                checked = prefs.banglaFirst,
+                                onCheckedChange = { vm.setBanglaFirst(it) },
+                                colors = SwitchDefaults.colors(
+                                    checkedThumbColor = Color.White,
+                                    checkedTrackColor = C.Purple,
+                                    checkedBorderColor = C.Purple,
+                                    uncheckedThumbColor = Color.White,
+                                    uncheckedTrackColor = C.Track,
+                                    uncheckedBorderColor = C.Border
                                 )
-                            } catch (e: Exception) {
-                                message = "Could not open the browser."
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        item {
+            Column(Modifier.padding(horizontal = 20.dp)) {
+                SectionHeader("Reading")
+                Spacer(Modifier.height(10.dp))
+                Panel(Modifier.fillMaxWidth()) {
+                    Column {
+                        SettingRow(
+                            "A", C.YellowChip,
+                            "Reading font size",
+                            "${(prefs.fontScale * 100).toInt()}% of standard"
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        Slider(
+                            value = prefs.fontScale,
+                            onValueChange = { vm.setFontScale(it) },
+                            valueRange = 0.85f..1.35f,
+                            colors = SliderDefaults.colors(
+                                thumbColor = C.Ink,
+                                activeTrackColor = C.Purple,
+                                inactiveTrackColor = C.Lavender
+                            )
+                        )
+                        Box(
+                            Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(18.dp))
+                                .background(C.LavenderSoft)
+                                .padding(14.dp)
+                        ) {
+                            Text(
+                                "নমুনা: Romantic যুগে কল্পনা ও প্রকৃতির প্রতি ভালোবাসা সাহিত্যের কেন্দ্রে ছিল।",
+                                color = C.Text, fontFamily = ElitFont,
+                                fontSize = 15.sp * prefs.fontScale,
+                                lineHeight = 23.sp * prefs.fontScale
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        item {
+            Column(Modifier.padding(horizontal = 20.dp)) {
+                SectionHeader("Library & progress")
+                Spacer(Modifier.height(10.dp))
+                Panel(Modifier.fillMaxWidth()) {
+                    Column {
+                        SettingRow(
+                            "▦", C.MintChip,
+                            "PDF Library",
+                            "Reading pages + ${pdfDocs.size} imported PDF(s)"
+                        , onClick = { nav.navigate("reader") })
+                        Spacer(Modifier.height(16.dp))
+                        DividerLine()
+                        Spacer(Modifier.height(16.dp))
+                        SettingRow(
+                            "★", C.PinkChip,
+                            "Bookmarks & notes",
+                            "Everything you saved"
+                        , onClick = { nav.navigate("bookmarks") })
+                        Spacer(Modifier.height(16.dp))
+                        DividerLine()
+                        Spacer(Modifier.height(16.dp))
+                        SettingRow(
+                            "◔", C.Lavender,
+                            "Statistics",
+                            "Accuracy, weak topics and history"
+                        , onClick = { nav.navigate("stats") })
+                    }
+                }
+            }
+        }
+
+        item {
+            Column(Modifier.padding(horizontal = 20.dp)) {
+                SectionHeader("Backup")
+                Spacer(Modifier.height(10.dp))
+                Panel(Modifier.fillMaxWidth()) {
+                    Column {
+                        SettingRow(
+                            "⇪", C.YellowChip,
+                            "Your data stays yours",
+                            "Bookmarks, notes, attempts and history as JSON. No account, no cloud."
+                        )
+                        Spacer(Modifier.height(14.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            PillButton("Export backup", Modifier.weight(1f), primary = true) {
+                                exporter.launch("elit-backup.json")
+                            }
+                            PillButton("Import backup", Modifier.weight(1f)) {
+                                importer.launch(arrayOf("application/json"))
                             }
                         }
                     }
                 }
             }
         }
+
         item {
-            SectionLabel("About & verification")
-            Spacer(Modifier.height(8.dp))
-            Panel(Modifier.fillMaxWidth()) {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(
-                        content.note, color = C.Secondary, fontFamily = ElitFont,
-                        fontSize = 13.sp, lineHeight = 19.sp
-                    )
-                    Text(
-                        "Statuses: Verified from PDF · Internally consistent · Possible OCR error · " +
-                            "Conflicting information · Requires external verification · " +
-                            "Not enough source information. Nothing is marked externally verified " +
-                            "unless it was actually checked.",
-                        color = C.Tertiary, fontFamily = ElitFont,
-                        fontSize = 12.sp, lineHeight = 17.sp
-                    )
-                    Text(
-                        "${content.topics.size} topics · ${content.mcqs.size} MCQs · " +
-                            "${content.flashcards.size} flashcards · ${content.timeline.size} timeline entries · " +
-                            "${content.facts.size} facts · ${content.pages.size} searchable pages",
-                        color = C.Secondary, fontFamily = ElitFont, fontSize = 12.sp
-                    )
+            Column(Modifier.padding(horizontal = 20.dp)) {
+                SectionHeader("Progress")
+                Spacer(Modifier.height(10.dp))
+                Panel(Modifier.fillMaxWidth()) {
+                    Column {
+                        SettingRow(
+                            "⟳", C.PinkChip,
+                            "Clear practice progress",
+                            "Attempts and history on this device"
+                        )
+                        Spacer(Modifier.height(14.dp))
+                        if (!confirmClear) {
+                            PillButton("Clear practice progress") { confirmClear = true }
+                        } else {
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                PillButton("Yes, clear it", primary = true) {
+                                    vm.clearProgress()
+                                    confirmClear = false
+                                    message = "Practice progress cleared."
+                                }
+                                PillButton("Keep it") { confirmClear = false }
+                            }
+                        }
+                    }
                 }
             }
         }
-        item { Spacer(Modifier.height(16.dp)) }
+
+        item {
+            Text(
+                "Made by Mehedi · github.com/mehedieh",
+                color = C.Tertiary, fontFamily = ElitFont,
+                fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable {
+                        try {
+                            context.startActivity(
+                                Intent(
+                                    Intent.ACTION_VIEW,
+                                    Uri.parse("https://github.com/mehedieh")
+                                )
+                            )
+                        } catch (e: Exception) {
+                            message = "Could not open the browser."
+                        }
+                    }
+                    .padding(vertical = 6.dp)
+            )
+            Spacer(Modifier.height(10.dp))
+        }
     }
 }
