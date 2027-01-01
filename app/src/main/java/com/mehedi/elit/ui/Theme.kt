@@ -284,6 +284,7 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier) {
         fontSize = 11.sp,
         fontWeight = FontWeight.Bold,
         letterSpacing = 1.4.sp, lineHeight = 16.sp,
+        maxLines = 1, overflow = TextOverflow.Ellipsis,
         modifier = modifier
     )
 }
@@ -300,6 +301,7 @@ fun SectionHeader(
         Text(
             title, color = C.Text, fontFamily = ElitFont,
             fontSize = 19.sp, fontWeight = FontWeight.Bold, lineHeight = 26.sp,
+            maxLines = 2, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f)
         )
         if (action != null) {
@@ -426,7 +428,8 @@ fun TagChip(text: String, background: Color = C.Lavender, modifier: Modifier = M
         modifier
             .neuSurface(999.dp, background, C.NeuOutline)
             .clip(RoundedCornerShape(50))
-            .padding(horizontal = 12.dp, vertical = 6.dp)
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        contentAlignment = Alignment.Center
     ) {
         Text(
             text = text,
@@ -435,6 +438,7 @@ fun TagChip(text: String, background: Color = C.Lavender, modifier: Modifier = M
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold,
             lineHeight = 15.sp,
+            textAlign = TextAlign.Center,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -602,11 +606,11 @@ fun ScoreRing(score: Int, total: Int, modifier: Modifier = Modifier) {
             Text(
                 "$score/$total", color = C.Text, fontFamily = ElitFont,
                 fontSize = 24.sp, fontWeight = FontWeight.Bold, lineHeight = 29.sp,
-                maxLines = 1
+                textAlign = TextAlign.Center, maxLines = 1
             )
             Text(
                 "your score", color = C.Secondary, fontFamily = ElitFont,
-                fontSize = 11.sp, lineHeight = 15.sp, maxLines = 1
+                fontSize = 11.sp, lineHeight = 15.sp, textAlign = TextAlign.Center, maxLines = 1
             )
         }
     }
@@ -730,10 +734,12 @@ fun ScreenHeader(
                     fontFamily = ElitFont,
                     fontSize = 28.sp,
                     fontWeight = FontWeight.Bold,
-                    lineHeight = 36.sp
+                    lineHeight = 36.sp,
+                    maxLines = 2, overflow = TextOverflow.Ellipsis
                 )
                 if (subtitle != null) {
-                    Text(subtitle, color = C.Secondary, fontFamily = ElitFont, fontSize = 13.sp, lineHeight = 19.sp)
+                    Spacer(Modifier.height(2.dp))
+                    Text(subtitle, color = C.Secondary, fontFamily = ElitFont, fontSize = 13.sp, lineHeight = 19.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             }
             if (trailing != null) { Spacer(Modifier.width(12.dp)); trailing() }

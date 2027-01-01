@@ -120,9 +120,31 @@ fun ElitApp(vm: AppViewModel = viewModel()) {
                         entry.arguments?.getString("topicId") ?: "all"
                     )
                 }
-                composable("govtExams") { GovtExamsScreen(vm, nav) }
-                composable("bcs") { BcsHomeScreen(vm, nav) }
-                composable("supplementGk") { SupplementGkScreen(vm, nav) }
+                composable("bcsJob") { BcsJobScreen(vm, nav) }
+                composable(
+                    "section/{kind}",
+                    arguments = listOf(navArgument("kind") { type = NavType.StringType })
+                ) { entry ->
+                    SectionScreen(vm, nav, entry.arguments?.getString("kind") ?: "practice")
+                }
+                composable(
+                    "govtExams/{kind}",
+                    arguments = listOf(navArgument("kind") { type = NavType.StringType })
+                ) { entry ->
+                    GovtExamsScreen(vm, nav, entry.arguments?.getString("kind") ?: "practice")
+                }
+                composable(
+                    "bcs/{kind}",
+                    arguments = listOf(navArgument("kind") { type = NavType.StringType })
+                ) { entry ->
+                    BcsHomeScreen(vm, nav, entry.arguments?.getString("kind") ?: "exam")
+                }
+                composable(
+                    "supplementGk/{kind}",
+                    arguments = listOf(navArgument("kind") { type = NavType.StringType })
+                ) { entry ->
+                    SupplementGkScreen(vm, nav, entry.arguments?.getString("kind") ?: "practice")
+                }
                 composable(
                     "bcsExam/{number}",
                     arguments = listOf(navArgument("number") { type = NavType.IntType })
@@ -130,16 +152,30 @@ fun ElitApp(vm: AppViewModel = viewModel()) {
                     BcsExamScreen(vm, nav, entry.arguments?.getInt("number") ?: 35)
                 }
                 composable(
-                    "bcsSubject/{subjectId}",
-                    arguments = listOf(navArgument("subjectId") { type = NavType.StringType })
+                    "bcsSubject/{subjectId}/{kind}",
+                    arguments = listOf(
+                        navArgument("subjectId") { type = NavType.StringType },
+                        navArgument("kind") { type = NavType.StringType }
+                    )
                 ) { entry ->
-                    BcsSubjectScreen(vm, nav, entry.arguments?.getString("subjectId") ?: "")
+                    BcsSubjectScreen(
+                        vm, nav,
+                        entry.arguments?.getString("subjectId") ?: "",
+                        entry.arguments?.getString("kind") ?: "reading"
+                    )
                 }
                 composable(
-                    "govtExam/{examId}",
-                    arguments = listOf(navArgument("examId") { type = NavType.StringType })
+                    "govtExam/{examId}/{kind}",
+                    arguments = listOf(
+                        navArgument("examId") { type = NavType.StringType },
+                        navArgument("kind") { type = NavType.StringType }
+                    )
                 ) { entry ->
-                    GovtExamDetailScreen(vm, nav, entry.arguments?.getString("examId") ?: "")
+                    GovtExamDetailScreen(
+                        vm, nav,
+                        entry.arguments?.getString("examId") ?: "",
+                        entry.arguments?.getString("kind") ?: "practice"
+                    )
                 }
                 composable("flashcards") { FlashcardsScreen(vm, nav) }
                 composable("timeline") { TimelineScreen(vm, nav) }

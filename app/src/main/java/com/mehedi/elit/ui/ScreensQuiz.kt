@@ -44,6 +44,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
@@ -55,198 +56,357 @@ import kotlinx.coroutines.delay
 @Composable
 fun QuizHubScreen(vm: AppViewModel, nav: NavController) {
     val content by vm.content.collectAsState()
-    val prefs by vm.prefs.collectAsState()
-    val attempts by vm.attempts.collectAsState()
-    val wrongCount = remember(attempts) { vm.wrongQuestionIds().size }
-
     LazyColumn(
-        Modifier
-            .fillMaxSize()
-            .background(C.Bg)
-            .padding(horizontal = 20.dp),
+        Modifier.fillMaxSize().background(C.Bg).padding(horizontal = 20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
-            Spacer(Modifier.height(14.dp))
-            ScreenHeader("MCQ Practice", "${formatCount(content.mcqs.size)} previous questions · instant explanations")
+            Spacer(Modifier.height(16.dp))
+            ScreenHeader("MCQ", "BCS & job preparation · exam, practice or reading")
         }
         item {
-            Panel(
-                Modifier.fillMaxWidth(),
-                onClick = { nav.navigate("quizSession/practice/all") },
-                background = C.Mint
-            ) {
-                Column {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconCircle("◎", C.Panel2, 48)
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(
-                                "Practice", color = C.Text, fontFamily = ElitFont,
-                                fontSize = 19.sp, fontWeight = FontWeight.Bold, lineHeight = 27.sp
-                            )
-                            Text(
-                                "20 questions · instant feedback & explanation",
-                                color = C.GreenDark, fontFamily = ElitFont, fontSize = 13.sp, lineHeight = 19.sp
-                            )
-                        }
-                    }
-                    Spacer(Modifier.height(14.dp))
-                    PillButton("Start practice", Modifier.fillMaxWidth(), primary = true) {
-                        nav.navigate("quizSession/practice/all")
-                    }
-                }
+            SectionPanel("B", C.MintChip, "BCS Section",
+                "BCS and govt job preparation · BCS 35th–51st, BB AD, NSI AD, Petrobangla and Supplement GK",
+                listOf("${formatCount(content.bcsMcqs.size)} BCS + GK questions", "${content.govtExams.size} job exam sets", "Reading · Practice · Exam")) {
+                nav.navigate("bcsJob")
             }
         }
         item {
-            Panel(Modifier.fillMaxWidth()) {
+            SectionPanel("◷", C.YellowChip, "Exam Section",
+                "Timed exams only · answers and explanations after you submit",
+                listOf("BCS full exams", "Govt timed sets", "Supplement timed")) {
+                nav.navigate("section/exam")
+            }
+        }
+        item {
+            SectionPanel("◎", C.MintChip, "Practice Section",
+                "Practice only · instant answer and detailed explanation after each question",
+                listOf("${formatCount(content.mcqs.size)} literature MCQs", "BCS similar-type", "Supplement GK")) {
+                nav.navigate("section/practice")
+            }
+        }
+        item {
+            SectionPanel("▤", C.Lavender, "Reading Section",
+                "Reading only · topics, authors and subjects explained in detail",
+                listOf("${content.topics.size} literature topics", "${content.authors.size} authors", "${content.bcsSubjects.size} BCS subjects")) {
+                nav.navigate("section/reading")
+            }
+        }
+        item { Spacer(Modifier.height(12.dp)) }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SectionPanel(
+    glyph: String, iconBg: Color, title: String, subtitle: String,
+    tags: List<String>, onClick: () -> Unit
+) {
+    Panel(Modifier.fillMaxWidth(), onClick = onClick) {
+        Column {
+            Row(verticalAlignment = Alignment.Top) {
+                IconCircle(glyph, iconBg, 52)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(title, color = C.Text, fontFamily = ElitFont,
+                        fontSize = 20.sp, fontWeight = FontWeight.Bold, lineHeight = 28.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(subtitle, color = C.Secondary, fontFamily = ElitFont,
+                        fontSize = 13.sp, lineHeight = 20.sp)
+                }
+                Spacer(Modifier.width(8.dp))
+                Text("›", color = C.Tertiary, fontFamily = ElitFont, fontSize = 22.sp,
+                    lineHeight = 26.sp, modifier = Modifier.align(Alignment.CenterVertically))
+            }
+            Spacer(Modifier.height(12.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                tags.forEachIndexed { i, t -> TagChip(t, pastelFor(i + 1)) }
+            }
+            Spacer(Modifier.height(16.dp))
+            PillButton("Open $title", Modifier.fillMaxWidth(), primary = true) { onClick() }
+        }
+    }
+}
+
+/**
+ * Dedicated BCS Section: BCS + govt job preparation from the resources already
+ * in the app. Reading, practice and exam stay in separate groups inside it.
+ */
+@Composable
+fun BcsJobScreen(vm: AppViewModel, nav: NavController) {
+    val content by vm.content.collectAsState()
+    LazyColumn(
+        Modifier.fillMaxSize().background(C.Bg).padding(horizontal = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        item {
+            Spacer(Modifier.height(12.dp))
+            ScreenHeader(
+                "BCS Section",
+                "BCS and job preparation · reading, practice and exam kept separate",
+                onBack = { nav.popBackStack() }
+            )
+        }
+        item {
+            Panel(Modifier.fillMaxWidth(), background = C.MintSoft) {
                 Column {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconCircle("◷", C.YellowChip, 48)
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(
-                                "Examination", color = C.Text, fontFamily = ElitFont,
-                                fontSize = 18.sp, fontWeight = FontWeight.Bold, lineHeight = 26.sp
-                            )
-                            Text(
-                                "Random questions · timer · no answers until the end",
-                                color = C.Secondary, fontFamily = ElitFont, fontSize = 13.sp, lineHeight = 19.sp
-                            )
-                        }
-                    }
-                    Spacer(Modifier.height(14.dp))
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        listOf(10, 20, 30, 50).forEach { n ->
-                            Chip("$n", selected = prefs.examCount == n) {
-                                vm.setExamCount(n)
+                    Text("BCS 35th–51st · BB AD · NSI AD · Petrobangla",
+                        color = C.Text, fontFamily = ElitFont,
+                        fontSize = 17.sp, fontWeight = FontWeight.Bold, lineHeight = 24.sp)
+                    Text(
+                        "${formatCount(content.bcsMcqs.size)} BCS + Supplement GK questions with " +
+                            "detailed explanations, ${content.bcsExams.size} BCS papers and " +
+                            "${content.govtExams.size} govt job exam sets.",
+                        color = C.Secondary, fontFamily = ElitFont,
+                        fontSize = 13.sp, lineHeight = 20.sp
+                    )
+                }
+            }
+        }
+        item { SectionHeader("Reading") }
+        item {
+            ModePanel("▤", C.Lavender, "BCS subjects in detail",
+                "Bangla, English, GK, geography and every subject explained") {
+                nav.navigate("bcs/reading")
+            }
+        }
+        item {
+            ModePanel("★", C.YellowChip, "Job exam patterns & focus areas",
+                "BCS, BB AD, NSI AD, Petrobangla — pattern and what to read") {
+                nav.navigate("govtExams/reading")
+            }
+        }
+        item {
+            ModePanel("G", C.PinkChip, "Supplement GK reading",
+                "General knowledge topics in detail") {
+                nav.navigate("supplementGk/reading")
+            }
+        }
+        item { SectionHeader("Practice") }
+        item {
+            ModePanel("◎", C.MintChip, "BCS similar-type practice",
+                "Instant answer and detailed explanation after each question") {
+                nav.navigate("bcs/practice")
+            }
+        }
+        item {
+            ModePanel("★", C.YellowChip, "Govt job practice",
+                "BCS, BB AD, NSI AD, Petrobangla and bank sets") {
+                nav.navigate("govtExams/practice")
+            }
+        }
+        item {
+            ModePanel("G", C.PinkChip, "Supplement GK practice",
+                "Practice and browse all GK questions") {
+                nav.navigate("supplementGk/practice")
+            }
+        }
+        item { SectionHeader("Exam") }
+        item {
+            ModePanel("◷", C.YellowChip, "BCS full exams",
+                "35th–51st papers · timed · −0.50 negative marking") {
+                nav.navigate("bcs/exam")
+            }
+        }
+        item {
+            ModePanel("★", C.Lavender, "Govt job timed exams",
+                "Timed sets · answers and explanations after you submit") {
+                nav.navigate("govtExams/exam")
+            }
+        }
+        item {
+            ModePanel("G", C.MintChip, "Supplement GK timed exam",
+                "Timed GK exam with detailed result") {
+                nav.navigate("supplementGk/exam")
+            }
+        }
+        item { Spacer(Modifier.height(12.dp)) }
+    }
+}
+
+/** One separated section: exam, practice or reading. Nothing from the other two. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun SectionScreen(vm: AppViewModel, nav: NavController, kind: String) {
+    val content by vm.content.collectAsState()
+    val prefs by vm.prefs.collectAsState()
+    val attempts by vm.attempts.collectAsState()
+    val wrongCount = remember(attempts) { vm.wrongQuestionIds().size }
+    val title = when (kind) {
+        "exam" -> "Exam Section"
+        "reading" -> "Reading Section"
+        else -> "Practice Section"
+    }
+    val subtitle = when (kind) {
+        "exam" -> "Timed exams only · result and explanations at the end"
+        "reading" -> "Read in detail · no questions in this section"
+        else -> "Instant feedback · detailed explanation after each question"
+    }
+    LazyColumn(
+        Modifier.fillMaxSize().background(C.Bg).padding(horizontal = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        item {
+            Spacer(Modifier.height(12.dp))
+            ScreenHeader(title, subtitle, onBack = { nav.popBackStack() })
+        }
+        if (kind == "exam") {
+            item { SectionHeader("English Literature Exam") }
+            item {
+                Panel(Modifier.fillMaxWidth()) {
+                    Column {
+                        Text("Literature examination", color = C.Text, fontFamily = ElitFont,
+                            fontSize = 17.sp, fontWeight = FontWeight.Bold, lineHeight = 24.sp)
+                        Text("Random questions · timer · no answers until the end",
+                            color = C.Secondary, fontFamily = ElitFont, fontSize = 13.sp, lineHeight = 20.sp)
+                        Spacer(Modifier.height(16.dp))
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            listOf(10, 20, 30, 50).forEach { n ->
+                                Chip("$n", selected = prefs.examCount == n) { vm.setExamCount(n) }
                             }
                         }
-                    }
-                    Spacer(Modifier.height(14.dp))
-                    PillButton("Start exam · ${prefs.examCount} questions", Modifier.fillMaxWidth(), accent = true) {
-                        nav.navigate("quizSession/exam/all")
-                    }
-                }
-            }
-        }
-        item {
-            ModePanel("☀", C.Lavender, "Daily practice", "A fresh set of 20 every day") {
-                nav.navigate("quizSession/daily/all")
-            }
-        }
-        item {
-            ModePanel(
-                "⟳", C.PinkChip, "Revision — wrong answers",
-                if (wrongCount == 0) "Nothing wrong yet. Keep it that way."
-                else "$wrongCount questions to retry"
-            ) { nav.navigate("quizSession/revision/all") }
-        }
-        item { SectionHeader("Govt Job Practice") }
-        item {
-            Panel(
-                Modifier.fillMaxWidth(),
-                onClick = { nav.navigate("govtExams") },
-                background = C.LavenderSoft
-            ) {
-                Column {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconCircle("★", C.Panel2, 48)
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(
-                                "Govt Job Practice", color = C.Text, fontFamily = ElitFont,
-                                fontSize = 19.sp, fontWeight = FontWeight.Bold, lineHeight = 27.sp
-                            )
-                            Text(
-                                "BCS · BB AD · NSI AD · Petrobangla · Bank — most repeated & important questions",
-                                color = C.Secondary, fontFamily = ElitFont, fontSize = 13.sp,
-                                lineHeight = 19.sp
-                            )
+                        Spacer(Modifier.height(16.dp))
+                        PillButton("Start exam · ${prefs.examCount} questions",
+                            Modifier.fillMaxWidth(), accent = true) {
+                            nav.navigate("quizSession/exam/all")
                         }
                     }
-                    Spacer(Modifier.height(12.dp))
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        TagChip("${content.mcqs.count { it.tier.startsWith("Repeated") }} Repeated ★", C.YellowChip)
-                        TagChip("${content.govtExams.size} exam sets", C.Panel2)
-                    }
-                    Spacer(Modifier.height(14.dp))
-                    PillButton("Choose your exam", Modifier.fillMaxWidth(), primary = true) {
-                        nav.navigate("govtExams")
-                    }
                 }
             }
-        }
-        item { SectionHeader("BCS Preparation") }
-        item {
-            Panel(
-                Modifier.fillMaxWidth(),
-                onClick = { nav.navigate("bcs") },
-                background = C.MintSoft
-            ) {
-                Column {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconCircle("B", C.Panel2, 48)
+            item { SectionHeader("Govt Job Exams") }
+            item {
+                ModePanel("★", C.Lavender, "Govt Job timed exams",
+                    "BCS · BB AD · NSI AD · Petrobangla · Bank — timed 25") {
+                    nav.navigate("govtExams/exam")
+                }
+            }
+            item { SectionHeader("BCS Exams") }
+            item {
+                ModePanel("B", C.MintChip, "BCS full exams",
+                    "35th–51st previous papers · mixed model test · subject tests") {
+                    nav.navigate("bcs/exam")
+                }
+            }
+            item {
+                ModePanel("G", C.PinkChip, "Supplement GK timed exam",
+                    "Timed 25 · by subject or mixed") {
+                    nav.navigate("supplementGk/exam")
+                }
+            }
+        } else if (kind == "reading") {
+            item { SectionHeader("English Literature Reading") }
+            item {
+                ModePanel("▤", C.Lavender, "Literature topics",
+                    "${content.topics.size} topics · English and বাংলা explanation") {
+                    nav.navigate("library")
+                }
+            }
+            item {
+                ModePanel("✎", C.MintChip, "Authors & works",
+                    "${content.authors.size} authors · works, facts and explanations") {
+                    nav.navigate("authors")
+                }
+            }
+            item { SectionHeader("Govt Job Reading") }
+            item {
+                ModePanel("★", C.YellowChip, "Exam patterns & focus areas",
+                    "BCS · BB AD · NSI AD · Petrobangla · Bank — read before you practise") {
+                    nav.navigate("govtExams/reading")
+                }
+            }
+            item { SectionHeader("BCS Reading") }
+            item {
+                ModePanel("B", C.MintChip, "BCS subjects in detail",
+                    "All subjects · most tested areas · detailed reading sections") {
+                    nav.navigate("bcs/reading")
+                }
+            }
+            item {
+                ModePanel("G", C.PinkChip, "GK reading",
+                    "Bangladesh · International · Geography · Ethics & Governance") {
+                    nav.navigate("supplementGk/reading")
+                }
+            }
+            item { SectionHeader("Literature topics") }
+            itemsIndexed(content.topics) { i, topic ->
+                Panel(Modifier.fillMaxWidth(), onClick = { nav.navigate("topic/${topic.id}") }) {
+                    Row(verticalAlignment = Alignment.Top) {
+                        IconCircle(topic.title.take(1).uppercase(), pastelFor(i), 44)
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(
-                                "BCS Preparation", color = C.Text, fontFamily = ElitFont,
-                                fontSize = 19.sp, fontWeight = FontWeight.Bold, lineHeight = 27.sp
-                            )
-                            Text(
-                                "35th–51st BCS previous questions · all subjects · read, practise similar, sit full exams",
-                                color = C.Secondary, fontFamily = ElitFont, fontSize = 13.sp,
-                                lineHeight = 19.sp
-                            )
+                            Text(topic.title, color = C.Text, fontFamily = ElitFont,
+                                fontSize = 17.sp, fontWeight = FontWeight.Bold, lineHeight = 24.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            Text(topic.period, color = C.Secondary, fontFamily = ElitFont,
+                                fontSize = 12.sp, lineHeight = 18.sp)
                         }
+                        Spacer(Modifier.width(8.dp))
+                        Text("›", color = C.Tertiary, fontFamily = ElitFont, fontSize = 22.sp,
+                            lineHeight = 26.sp, modifier = Modifier.align(Alignment.CenterVertically))
                     }
-                    Spacer(Modifier.height(12.dp))
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        TagChip("${formatCount(content.bcsMcqs.size)} BCS questions", C.MintChip)
-                        TagChip("${content.bcsExams.size} exams", C.Panel2)
-                        TagChip("−0.50 negative", C.PinkChip)
-                    }
-                    Spacer(Modifier.height(14.dp))
-                    PillButton("Open BCS Preparation", Modifier.fillMaxWidth(), primary = true) {
-                        nav.navigate("bcs")
+                }
+            }
+        } else {
+            item { SectionHeader("English Literature Practice") }
+            item {
+                ModePanel("◎", C.MintChip, "Practice",
+                    "20 questions · instant feedback & detailed explanation") {
+                    nav.navigate("quizSession/practice/all")
+                }
+            }
+            item {
+                ModePanel("☀", C.Lavender, "Daily practice", "A fresh set of 20 every day") {
+                    nav.navigate("quizSession/daily/all")
+                }
+            }
+            item {
+                ModePanel("⟳", C.PinkChip, "Revision — wrong answers",
+                    if (wrongCount == 0) "Nothing wrong yet. Keep it that way."
+                    else "$wrongCount questions to retry") {
+                    nav.navigate("quizSession/revision/all")
+                }
+            }
+            item { SectionHeader("Govt Job Practice") }
+            item {
+                ModePanel("★", C.YellowChip, "Govt Job practice",
+                    "BCS · BB AD · NSI AD · Petrobangla · Bank — most repeated & important") {
+                    nav.navigate("govtExams/practice")
+                }
+            }
+            item { SectionHeader("BCS Practice") }
+            item {
+                ModePanel("B", C.MintChip, "BCS similar-type practice",
+                    "Previous questions by subject · instant detailed explanations") {
+                    nav.navigate("bcs/practice")
+                }
+            }
+            item {
+                ModePanel("G", C.PinkChip, "Supplement GK practice",
+                    "Practice 20 · browse all in order · by subject") {
+                    nav.navigate("supplementGk/practice")
+                }
+            }
+            item { SectionHeader("Topic-wise practice") }
+            itemsIndexed(content.topics) { i, topic ->
+                val count = content.mcqsForTopic(topic.id).size
+                Panel(Modifier.fillMaxWidth(),
+                    onClick = { nav.navigate("quizSession/topic/${topic.id}") }) {
+                    Row(verticalAlignment = Alignment.Top) {
+                        IconCircle(topic.title.take(1).uppercase(), pastelFor(i), 44)
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(topic.title, color = C.Text, fontFamily = ElitFont,
+                                fontSize = 17.sp, fontWeight = FontWeight.Bold, lineHeight = 24.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            Text(topic.period, color = C.Secondary, fontFamily = ElitFont,
+                                fontSize = 12.sp, lineHeight = 18.sp)
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        TagChip("$count MCQs", pastelFor(i + 1), Modifier.padding(top = 2.dp))
                     }
                 }
             }
         }
-        item { SectionHeader("Topic-wise practice") }
-        itemsIndexed(content.topics) { i, topic ->
-            val count = content.mcqsForTopic(topic.id).size
-            Panel(
-                Modifier.fillMaxWidth(),
-                onClick = { nav.navigate("quizSession/topic/${topic.id}") }
-            ) {
-                Row(verticalAlignment = Alignment.Top) {
-                    IconCircle(topic.title.take(1).uppercase(), pastelFor(i), 44)
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            topic.title, color = C.Text, fontFamily = ElitFont,
-                            fontSize = 15.sp, fontWeight = FontWeight.Bold, lineHeight = 22.sp
-                        )
-                        Text(
-                            topic.period,
-                            color = C.Secondary, fontFamily = ElitFont, fontSize = 12.sp, lineHeight = 18.sp
-                        )
-                    }
-                    TagChip("$count MCQs", pastelFor(i + 1), Modifier.padding(top = 2.dp))
-                }
-            }
-        }
-        item { Spacer(Modifier.height(10.dp)) }
+        item { Spacer(Modifier.height(12.dp)) }
     }
 }
 
@@ -265,13 +425,14 @@ private fun ModePanel(
             Column(Modifier.weight(1f)) {
                 Text(
                     title, color = C.Text, fontFamily = ElitFont,
-                    fontSize = 17.sp, fontWeight = FontWeight.Bold, lineHeight = 25.sp
+                    fontSize = 17.sp, fontWeight = FontWeight.Bold, lineHeight = 24.sp, maxLines = 2, overflow = TextOverflow.Ellipsis
                 )
-                Text(subtitle, color = C.Secondary, fontFamily = ElitFont, fontSize = 13.sp, lineHeight = 19.sp)
+                Text(subtitle, color = C.Secondary, fontFamily = ElitFont, fontSize = 13.sp, lineHeight = 20.sp)
             }
+            Spacer(Modifier.width(8.dp))
             Text(
                 "›", color = C.Tertiary, fontFamily = ElitFont, fontSize = 22.sp,
-                lineHeight = 26.sp, modifier = Modifier.padding(top = 8.dp)
+                lineHeight = 26.sp, modifier = Modifier.align(Alignment.CenterVertically)
             )
         }
     }
@@ -353,7 +514,7 @@ fun QuizSessionScreen(vm: AppViewModel, nav: NavController, mode: String, topicI
             Spacer(Modifier.width(12.dp))
             Text(
                 title, color = C.Text, fontFamily = ElitFont,
-                fontSize = 19.sp, fontWeight = FontWeight.Bold, lineHeight = 27.sp,
+                fontSize = 20.sp, fontWeight = FontWeight.Bold, lineHeight = 28.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)
             )
             if (isExam && !finished && questions.isNotEmpty()) {
@@ -364,20 +525,20 @@ fun QuizSessionScreen(vm: AppViewModel, nav: NavController, mode: String, topicI
                             .neuSurface(14.dp, C.NeuPrimaryFace, C.MattePrimaryEdge)
                             .clip(RoundedCornerShape(14.dp))
                             .clickable { finished = true }
-                            .padding(horizontal = 20.dp, vertical = 11.dp),
+                            .padding(horizontal = 20.dp, vertical = 12.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
                             "Submit", color = Color.White, fontFamily = ElitFont,
                             fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
-                            lineHeight = 18.sp, maxLines = 1
+                            lineHeight = 20.sp, maxLines = 1
                         )
                     }
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(Modifier.height(8.dp))
                     Text(
                         "◷ %d:%02d".format(secondsLeft / 60, secondsLeft % 60),
                         color = C.Secondary, fontFamily = ElitFont,
-                        fontSize = 13.sp, lineHeight = 18.sp,
+                        fontSize = 13.sp, lineHeight = 20.sp,
                         fontWeight = FontWeight.SemiBold, maxLines = 1
                     )
                 }
@@ -404,7 +565,7 @@ fun QuizSessionScreen(vm: AppViewModel, nav: NavController, mode: String, topicI
                     else -> "This set has no questions in the bundled content."
                 }
             )
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(16.dp))
             PillButton("Back to MCQ Practice", Modifier.fillMaxWidth(), primary = true) { nav.popBackStack() }
             return@Column
         }
@@ -429,7 +590,7 @@ fun QuizSessionScreen(vm: AppViewModel, nav: NavController, mode: String, topicI
                             Text(
                                 "${questions.size} questions · $pct% correct",
                                 color = C.Secondary, fontFamily = ElitFont,
-                                fontSize = 13.sp, lineHeight = 19.sp
+                                fontSize = 13.sp, lineHeight = 20.sp
                             )
                         }
                     }
@@ -454,18 +615,18 @@ fun QuizSessionScreen(vm: AppViewModel, nav: NavController, mode: String, topicI
                                         (if (pct >= 50) "passed" else "scored") +
                                         " this test with $pct%.",
                                     color = C.Secondary, fontFamily = ElitFont,
-                                    fontSize = 14.sp, lineHeight = 21.sp
+                                    fontSize = 14.sp, lineHeight = 22.sp
                                 )
                                 if (mode.startsWith("bcs")) {
                                     val wrongCount = questions.count {
                                         selected[it.id] != null && selected[it.id] != it.answer
                                     }
                                     val net = score - wrongCount * 0.5
-                                    Spacer(Modifier.height(6.dp))
+                                    Spacer(Modifier.height(8.dp))
                                     Text(
                                         "Net marks ${"%.1f".format(net)} after −0.50 × $wrongCount wrong",
                                         color = C.RedSoft, fontFamily = ElitFont,
-                                        fontSize = 13.sp, lineHeight = 19.sp,
+                                        fontSize = 13.sp, lineHeight = 20.sp,
                                         fontWeight = FontWeight.Bold
                                     )
                                 }
@@ -522,10 +683,10 @@ fun QuizSessionScreen(vm: AppViewModel, nav: NavController, mode: String, topicI
                                     Text(
                                         "${i + 1}. ${q.question}", color = C.Text,
                                         fontFamily = ElitFont, fontSize = 14.sp,
-                                        fontWeight = FontWeight.Bold, lineHeight = 21.sp,
+                                        fontWeight = FontWeight.Bold, lineHeight = 22.sp,
                                         modifier = Modifier.weight(1f)
                                     )
-                                    Spacer(Modifier.width(10.dp))
+                                    Spacer(Modifier.width(8.dp))
                                     TagChip(
                                         if (ok) "✓ Correct" else "✕ Wrong",
                                         if (ok) C.MintChip else C.PinkChip,
@@ -543,21 +704,21 @@ fun QuizSessionScreen(vm: AppViewModel, nav: NavController, mode: String, topicI
                                 Spacer(Modifier.height(4.dp))
                                 Text(
                                     q.explanation, color = C.Secondary, fontFamily = ElitFont,
-                                    fontSize = 12.sp, lineHeight = 18.sp
+                                    fontSize = 13.sp, lineHeight = 20.sp
                                 )
                                 if (q.explanationBn.isNotEmpty()) {
                                     Spacer(Modifier.height(4.dp))
                                     Text(
                                         q.explanationBn, color = C.Secondary,
-                                        fontFamily = ElitFont, fontSize = 12.sp,
-                                        lineHeight = 19.sp
+                                        fontFamily = ElitFont, fontSize = 13.sp,
+                                        lineHeight = 20.sp
                                     )
                                 }
                             }
                         }
                     }
                 }
-                item { Spacer(Modifier.height(14.dp)) }
+                item { Spacer(Modifier.height(16.dp)) }
             }
             return@Column
         }
@@ -569,13 +730,13 @@ fun QuizSessionScreen(vm: AppViewModel, nav: NavController, mode: String, topicI
 
         FlowRow(
             Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
                 "Q.${index + 1}/${questions.size}",
                 color = C.Secondary, fontFamily = ElitFont,
-                fontSize = 13.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold,
+                fontSize = 13.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold,
                 modifier = Modifier
                     .weight(1f)
                     .padding(top = 2.dp)
@@ -591,7 +752,7 @@ fun QuizSessionScreen(vm: AppViewModel, nav: NavController, mode: String, topicI
 
         LazyColumn(
             Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item {
                 Panel(Modifier.fillMaxWidth()) {
@@ -601,7 +762,7 @@ fun QuizSessionScreen(vm: AppViewModel, nav: NavController, mode: String, topicI
                             fontSize = 20.sp, fontWeight = FontWeight.Bold, lineHeight = 29.sp,
                             modifier = Modifier.weight(1f)
                         )
-                        Spacer(Modifier.width(10.dp))
+                        Spacer(Modifier.width(8.dp))
                         CircleButton(if (bookmarked) "★" else "☆", selected = bookmarked) {
                             vm.toggleBookmark("mcq", q.id, q.question)
                         }
@@ -632,7 +793,7 @@ fun QuizSessionScreen(vm: AppViewModel, nav: NavController, mode: String, topicI
                         .neuSurface(16.dp, bg, borderColor, pressed = isSel)
                         .clip(RoundedCornerShape(16.dp))
                         .clickable(enabled = !revealed) { selected[q.id] = optIndex }
-                        .padding(horizontal = 16.dp, vertical = 14.dp)
+                        .padding(horizontal = 16.dp, vertical = 12.dp)
                 ) {
                     Row(verticalAlignment = Alignment.Top) {
                         Box(
@@ -675,7 +836,7 @@ fun QuizSessionScreen(vm: AppViewModel, nav: NavController, mode: String, topicI
                                 Spacer(Modifier.height(4.dp))
                                 Text(
                                     "✓ Correct", color = C.GreenDark, fontFamily = ElitFont,
-                                    fontSize = 13.sp, lineHeight = 19.sp,
+                                    fontSize = 13.sp, lineHeight = 20.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
@@ -684,7 +845,7 @@ fun QuizSessionScreen(vm: AppViewModel, nav: NavController, mode: String, topicI
                             Spacer(Modifier.width(8.dp))
                             Text(
                                 "✕", color = C.RedSoft, fontFamily = ElitFont,
-                                fontSize = 16.sp, fontWeight = FontWeight.Bold, lineHeight = 23.sp,
+                                fontSize = 17.sp, fontWeight = FontWeight.Bold, lineHeight = 24.sp,
                                 modifier = Modifier.padding(top = 4.dp)
                             )
                         }
@@ -697,20 +858,20 @@ fun QuizSessionScreen(vm: AppViewModel, nav: NavController, mode: String, topicI
                         Column {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 IconCircle("✦", C.Panel2, 34)
-                                Spacer(Modifier.width(10.dp))
+                                Spacer(Modifier.width(8.dp))
                                 Text(
                                     "Explanation", color = C.Text, fontFamily = ElitFont,
-                                    fontSize = 15.sp, fontWeight = FontWeight.Bold, lineHeight = 22.sp,
+                                    fontSize = 17.sp, fontWeight = FontWeight.Bold, lineHeight = 24.sp,
                                     modifier = Modifier.weight(1f)
                                 )
                             }
                             Spacer(Modifier.height(8.dp))
                             Text(
                                 q.explanation, color = C.Text, fontFamily = ElitFont,
-                                fontSize = 14.sp, lineHeight = 21.sp
+                                fontSize = 14.sp, lineHeight = 22.sp
                             )
                             if (q.explanationBn.isNotEmpty()) {
-                                Spacer(Modifier.height(6.dp))
+                                Spacer(Modifier.height(8.dp))
                                 Text(
                                     q.explanationBn, color = C.Secondary, fontFamily = ElitFont,
                                     fontSize = 13.sp, lineHeight = 20.sp
@@ -724,7 +885,7 @@ fun QuizSessionScreen(vm: AppViewModel, nav: NavController, mode: String, topicI
         }
 
         Row(
-            Modifier.padding(vertical = 14.dp),
+            Modifier.padding(vertical = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             PillButton("Previous", Modifier.weight(1f)) {
@@ -740,7 +901,7 @@ fun QuizSessionScreen(vm: AppViewModel, nav: NavController, mode: String, topicI
 }
 
 @Composable
-fun GovtExamsScreen(vm: AppViewModel, nav: NavController) {
+fun GovtExamsScreen(vm: AppViewModel, nav: NavController, kind: String = "practice") {
     val content by vm.content.collectAsState()
     LazyColumn(
         Modifier.fillMaxSize().background(C.Bg).padding(horizontal = 20.dp),
@@ -749,8 +910,16 @@ fun GovtExamsScreen(vm: AppViewModel, nav: NavController) {
         item {
             Spacer(Modifier.height(12.dp))
             ScreenHeader(
-                "Govt Job Practice",
-                "Most repeated & important literature questions, exam by exam",
+                when (kind) {
+                    "exam" -> "Govt Job Exams"
+                    "reading" -> "Govt Job Reading"
+                    else -> "Govt Job Practice"
+                },
+                when (kind) {
+                    "exam" -> "Timed exams only, exam by exam"
+                    "reading" -> "Exam patterns, focus areas and tips"
+                    else -> "Most repeated & important literature questions, exam by exam"
+                },
                 onBack = { nav.popBackStack() }
             )
         }
@@ -759,11 +928,15 @@ fun GovtExamsScreen(vm: AppViewModel, nav: NavController) {
                 Column {
                     Text(
                         "How to use this section", color = C.Text, fontFamily = ElitFont,
-                        fontSize = 16.sp, fontWeight = FontWeight.Bold, lineHeight = 23.sp
+                        fontSize = 17.sp, fontWeight = FontWeight.Bold, lineHeight = 24.sp
                     )
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(Modifier.height(8.dp))
                     Text(
-                        "Pick your exam, read its pattern and focus areas, then practise 20 questions with instant explanations — or sit a timed 25-question set. Questions tagged Repeated ★ come back again and again, so learn those first.",
+                        when (kind) {
+                            "exam" -> "Pick your exam and sit a timed 25-question set. Answers and detailed explanations appear only after you submit."
+                            "reading" -> "Pick your exam to read its pattern, focus areas and tip. No questions in this section."
+                            else -> "Pick your exam and practise 20 questions with instant detailed explanations. Questions tagged Repeated ★ come back again and again, so learn those first."
+                        },
                         color = C.Secondary, fontFamily = ElitFont, fontSize = 13.sp, lineHeight = 20.sp
                     )
                 }
@@ -772,33 +945,34 @@ fun GovtExamsScreen(vm: AppViewModel, nav: NavController) {
         itemsIndexed(content.govtExams) { i, exam ->
             val count = content.mcqsForExam(exam.id).size
             val repeated = content.mcqsForExam(exam.id).count { it.tier.startsWith("Repeated") }
-            Panel(Modifier.fillMaxWidth(), onClick = { nav.navigate("govtExam/${exam.id}") }) {
+            Panel(Modifier.fillMaxWidth(), onClick = { nav.navigate("govtExam/${exam.id}/$kind") }) {
                 Row(verticalAlignment = Alignment.Top) {
                     IconCircle(exam.shortName.take(1), pastelFor(i), 48)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(
                             exam.title, color = C.Text, fontFamily = ElitFont,
-                            fontSize = 16.sp, fontWeight = FontWeight.Bold, lineHeight = 23.sp
+                            fontSize = 17.sp, fontWeight = FontWeight.Bold, lineHeight = 24.sp, maxLines = 2, overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             "$count questions · $repeated Repeated ★",
                             color = C.Secondary, fontFamily = ElitFont, fontSize = 12.sp, lineHeight = 18.sp
                         )
                     }
+                    Spacer(Modifier.width(8.dp))
                     Text(
-                "›", color = C.Tertiary, fontFamily = ElitFont, fontSize = 22.sp,
-                lineHeight = 26.sp, modifier = Modifier.padding(top = 8.dp)
-            )
+                        "›", color = C.Tertiary, fontFamily = ElitFont, fontSize = 22.sp,
+                        lineHeight = 26.sp, modifier = Modifier.align(Alignment.CenterVertically)
+                    )
                 }
             }
         }
-        item { Spacer(Modifier.height(10.dp)) }
+        item { Spacer(Modifier.height(12.dp)) }
     }
 }
 
 @Composable
-fun GovtExamDetailScreen(vm: AppViewModel, nav: NavController, examId: String) {
+fun GovtExamDetailScreen(vm: AppViewModel, nav: NavController, examId: String, kind: String = "practice") {
     val content by vm.content.collectAsState()
     val exam = content.govtExam(examId)
     LazyColumn(
@@ -821,9 +995,9 @@ fun GovtExamDetailScreen(vm: AppViewModel, nav: NavController, examId: String) {
                     Column {
                         Text(
                             "Exam pattern", color = C.Text, fontFamily = ElitFont,
-                            fontSize = 16.sp, fontWeight = FontWeight.Bold, lineHeight = 23.sp
+                            fontSize = 17.sp, fontWeight = FontWeight.Bold, lineHeight = 24.sp
                         )
-                        Spacer(Modifier.height(6.dp))
+                        Spacer(Modifier.height(8.dp))
                         Text(
                             exam.pattern, color = C.Secondary, fontFamily = ElitFont,
                             fontSize = 13.sp, lineHeight = 20.sp
@@ -836,11 +1010,14 @@ fun GovtExamDetailScreen(vm: AppViewModel, nav: NavController, examId: String) {
                     Column {
                         Text(
                             "Focus areas", color = C.Text, fontFamily = ElitFont,
-                            fontSize = 16.sp, fontWeight = FontWeight.Bold, lineHeight = 23.sp
+                            fontSize = 17.sp, fontWeight = FontWeight.Bold, lineHeight = 24.sp
                         )
                         Spacer(Modifier.height(8.dp))
                         exam.focus.forEach { f ->
-                            Row(verticalAlignment = Alignment.Top) {
+                            Row(
+                                Modifier.padding(bottom = 4.dp),
+                                verticalAlignment = Alignment.Top
+                            ) {
                                 Text(
                                     "•", color = C.Secondary, fontFamily = ElitFont,
                                     fontSize = 13.sp, lineHeight = 20.sp
@@ -854,9 +1031,9 @@ fun GovtExamDetailScreen(vm: AppViewModel, nav: NavController, examId: String) {
                             }
                         }
                         if (exam.tip.isNotEmpty()) {
-                            Spacer(Modifier.height(10.dp))
+                            Spacer(Modifier.height(12.dp))
                             TagChip("Tip", C.YellowChip)
-                            Spacer(Modifier.height(6.dp))
+                            Spacer(Modifier.height(8.dp))
                             Text(
                                 exam.tip, color = C.Text, fontFamily = ElitFont,
                                 fontSize = 13.sp, lineHeight = 20.sp
@@ -870,37 +1047,43 @@ fun GovtExamDetailScreen(vm: AppViewModel, nav: NavController, examId: String) {
                     Column {
                         Text(
                             "Instructions", color = C.Text, fontFamily = ElitFont,
-                            fontSize = 16.sp, fontWeight = FontWeight.Bold, lineHeight = 23.sp
+                            fontSize = 17.sp, fontWeight = FontWeight.Bold, lineHeight = 24.sp
                         )
-                        Spacer(Modifier.height(6.dp))
+                        Spacer(Modifier.height(8.dp))
                         Text(
-                            "Practice shows the correct answer and explanation after each question. " +
-                                "The timed exam hides answers until you submit — use Previous / Next to move, " +
-                                "then Submit at the top when you are done.",
+                            when (kind) {
+                                "exam" -> "The timed exam hides answers until you submit — use Previous / Next to move, then Submit at the top when you are done."
+                                "reading" -> "Read the pattern, focus areas and tip above. Practice and exams live in their own sections."
+                                else -> "Practice shows the correct answer and detailed explanation after each question."
+                            },
                             color = C.Secondary, fontFamily = ElitFont,
                             fontSize = 13.sp, lineHeight = 20.sp
                         )
-                        Spacer(Modifier.height(10.dp))
+                        Spacer(Modifier.height(12.dp))
                         Text(
-                            "Total Questions: 20 practice · 25 timed",
+                            when (kind) { "exam" -> "Total Questions: 25 timed"; "reading" -> "Reading only"; else -> "Total Questions: 20 practice" },
                             color = C.Text, fontFamily = ElitFont,
-                            fontSize = 13.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold
+                            fontSize = 13.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold
                         )
                     }
                 }
             }
-            item {
-                PillButton("Start Practice · 20 questions", Modifier.fillMaxWidth(), primary = true) {
-                    nav.navigate("quizSession/govt/${exam.id}")
+            if (kind == "practice") {
+                item {
+                    PillButton("Start Practice · 20 questions", Modifier.fillMaxWidth(), primary = true) {
+                        nav.navigate("quizSession/govt/${exam.id}")
+                    }
                 }
             }
-            item {
-                PillButton("Start Quiz · Timed 25 questions", Modifier.fillMaxWidth(), accent = true) {
-                    nav.navigate("quizSession/govtExam/${exam.id}")
+            if (kind == "exam") {
+                item {
+                    PillButton("Start Quiz · Timed 25 questions", Modifier.fillMaxWidth(), accent = true) {
+                        nav.navigate("quizSession/govtExam/${exam.id}")
+                    }
                 }
             }
         }
-        item { Spacer(Modifier.height(10.dp)) }
+        item { Spacer(Modifier.height(12.dp)) }
     }
 }
 
@@ -937,7 +1120,7 @@ fun FlashcardsScreen(vm: AppViewModel, nav: NavController) {
         ) {
             CircleButton("⟳") { shuffleSeed++; flipped = false }
         }
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(16.dp))
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(categories) { cat ->
                 Chip(cat, selected = category == cat) {
@@ -963,7 +1146,7 @@ fun FlashcardsScreen(vm: AppViewModel, nav: NavController) {
                 .clip(RoundedCornerShape(28.dp))
                 .clickable { flipped = !flipped }
                 .graphicsLayer { rotationY = if (flipped) 180f else 0f }
-                .padding(22.dp)
+                .padding(20.dp)
         ) {
             Column(
                 Modifier
@@ -986,9 +1169,9 @@ fun FlashcardsScreen(vm: AppViewModel, nav: NavController) {
                 Text(
                     if (flipped) card.back else card.front,
                     color = C.Text, fontFamily = ElitFont,
-                    fontSize = if (flipped) 19.sp else 25.sp,
+                    fontSize = if (flipped) 20.sp else 28.sp,
                     fontWeight = FontWeight.Bold,
-                    lineHeight = if (flipped) 28.sp else 36.sp,
+                    lineHeight = if (flipped) 29.sp else 36.sp,
                     modifier = Modifier.graphicsLayer {
                         if (flipped) rotationY = 180f
                     }
@@ -1033,7 +1216,7 @@ fun FlashcardsScreen(vm: AppViewModel, nav: NavController) {
                 if (index < cards.lastIndex) index++
             }
         }
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(16.dp))
     }
 }
 
@@ -1060,16 +1243,16 @@ fun RevisionScreen(vm: AppViewModel, nav: NavController) {
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(16.dp))
             Row(verticalAlignment = Alignment.Top) {
                 Column(Modifier.weight(1f)) {
                     Text(
                         "Revision", color = C.Text, fontFamily = ElitFont,
-                        fontSize = 30.sp, fontWeight = FontWeight.Bold, lineHeight = 40.sp
+                        fontSize = 28.sp, fontWeight = FontWeight.Bold, lineHeight = 36.sp
                     )
                     Text(
                         "Flashcards, notes & weak topics",
-                        color = C.Secondary, fontFamily = ElitFont, fontSize = 13.sp, lineHeight = 19.sp
+                        color = C.Secondary, fontFamily = ElitFont, fontSize = 13.sp, lineHeight = 20.sp
                     )
                 }
                 Chip("☀ Today") { nav.navigate("quizSession/daily/all") }
@@ -1118,16 +1301,17 @@ fun RevisionScreen(vm: AppViewModel, nav: NavController) {
                                 Row(verticalAlignment = Alignment.Top) {
                                     Text(
                                         topic.title, color = C.Text, fontFamily = ElitFont,
-                                        fontSize = 14.sp, lineHeight = 21.sp, fontWeight = FontWeight.SemiBold,
+                                        fontSize = 14.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis,
                                         modifier = Modifier.weight(1f)
                                     )
+                                    Spacer(Modifier.width(8.dp))
                                     TagChip(
                                         "$pct%",
                                         if (pct < 60) C.PinkChip else C.MintChip,
-                                        Modifier.padding(top = 1.dp)
+                                        Modifier.padding(top = 2.dp)
                                     )
                                 }
-                                Spacer(Modifier.height(7.dp))
+                                Spacer(Modifier.height(8.dp))
                                 ThinProgress(pct / 100f)
                             }
                         }
@@ -1148,8 +1332,8 @@ fun RevisionScreen(vm: AppViewModel, nav: NavController) {
                     Column(Modifier.weight(1f)) {
                         Text(
                             "${topic.title} — key points", color = C.Text,
-                            fontFamily = ElitFont, fontSize = 15.sp,
-                            fontWeight = FontWeight.Bold, lineHeight = 22.sp
+                            fontFamily = ElitFont, fontSize = 17.sp,
+                            fontWeight = FontWeight.Bold, lineHeight = 24.sp, maxLines = 2, overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             topic.examNotes.firstOrNull() ?: topic.period,
@@ -1157,14 +1341,15 @@ fun RevisionScreen(vm: AppViewModel, nav: NavController) {
                             lineHeight = 18.sp
                         )
                     }
+                    Spacer(Modifier.width(8.dp))
                     Text(
-                        "›", color = C.Tertiary, fontFamily = ElitFont, fontSize = 20.sp,
-                        lineHeight = 26.sp, modifier = Modifier.padding(top = 8.dp)
+                        "›", color = C.Tertiary, fontFamily = ElitFont, fontSize = 22.sp,
+                        lineHeight = 26.sp, modifier = Modifier.align(Alignment.CenterVertically)
                     )
                 }
             }
         }
-        item { Spacer(Modifier.height(10.dp)) }
+        item { Spacer(Modifier.height(12.dp)) }
     }
 }
 
@@ -1185,7 +1370,7 @@ fun TimelineScreen(vm: AppViewModel, nav: NavController) {
                 "Literary periods, authors & works in order",
                 onBack = { nav.popBackStack() }
             )
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(16.dp))
         }
         itemsIndexed(content.timeline) { i, entry ->
             Row(
@@ -1211,7 +1396,7 @@ fun TimelineScreen(vm: AppViewModel, nav: NavController) {
                             .background(C.Border)
                     )
                 }
-                Spacer(Modifier.width(14.dp))
+                Spacer(Modifier.width(12.dp))
                 Panel(
                     Modifier
                         .weight(1f)
@@ -1223,7 +1408,7 @@ fun TimelineScreen(vm: AppViewModel, nav: NavController) {
                         Spacer(Modifier.height(8.dp))
                         Text(
                             entry.title, color = C.Text, fontFamily = ElitFont,
-                            fontSize = 16.sp, fontWeight = FontWeight.Bold, lineHeight = 23.sp
+                            fontSize = 17.sp, fontWeight = FontWeight.Bold, lineHeight = 24.sp, maxLines = 2, overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             entry.detail, color = C.Secondary, fontFamily = ElitFont,
@@ -1233,7 +1418,7 @@ fun TimelineScreen(vm: AppViewModel, nav: NavController) {
                 }
             }
         }
-        item { Spacer(Modifier.height(10.dp)) }
+        item { Spacer(Modifier.height(12.dp)) }
     }
 }
 
@@ -1258,7 +1443,7 @@ fun FactsScreen(vm: AppViewModel, nav: NavController) {
                 "Important facts & exam notes",
                 onBack = { nav.popBackStack() }
             )
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(16.dp))
             SearchField(query, { query = it }, "Search facts…")
         }
         item { SectionHeader("Important facts · ${facts.size}") }
@@ -1272,7 +1457,7 @@ fun FactsScreen(vm: AppViewModel, nav: NavController) {
                     Spacer(Modifier.width(12.dp))
                     Text(
                         fact.text, color = C.Text, fontFamily = ElitFont,
-                        fontSize = 14.sp, lineHeight = 21.sp,
+                        fontSize = 14.sp, lineHeight = 22.sp,
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -1287,20 +1472,21 @@ fun FactsScreen(vm: AppViewModel, nav: NavController) {
                 Column {
                     Row(verticalAlignment = Alignment.Top) {
                         IconCircle(topic.title.take(1).uppercase(), pastelFor(i), 40)
-                        Spacer(Modifier.width(10.dp))
+                        Spacer(Modifier.width(12.dp))
                         Text(
                             topic.title, color = C.Text, fontFamily = ElitFont,
-                            fontSize = 15.sp, fontWeight = FontWeight.Bold, lineHeight = 22.sp,
-                            modifier = Modifier
-                                .weight(1f)
-                                .padding(top = 6.dp)
+                            fontSize = 17.sp, fontWeight = FontWeight.Bold, lineHeight = 24.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f)
                         )
                         Spacer(Modifier.width(8.dp))
-                        TagChip(topic.period, pastelFor(i + 1), Modifier.padding(top = 8.dp))
+                        TagChip(topic.period, pastelFor(i + 1), Modifier.padding(top = 2.dp))
                     }
                     Spacer(Modifier.height(8.dp))
                     topic.examNotes.forEach { n ->
-                        Row(verticalAlignment = Alignment.Top) {
+                        Row(
+                            Modifier.padding(bottom = 4.dp),
+                            verticalAlignment = Alignment.Top
+                        ) {
                             Text(
                                 "•", color = C.Secondary, fontFamily = ElitFont,
                                 fontSize = 13.sp, lineHeight = 20.sp
@@ -1316,6 +1502,6 @@ fun FactsScreen(vm: AppViewModel, nav: NavController) {
                 }
             }
         }
-        item { Spacer(Modifier.height(10.dp)) }
+        item { Spacer(Modifier.height(12.dp)) }
     }
 }

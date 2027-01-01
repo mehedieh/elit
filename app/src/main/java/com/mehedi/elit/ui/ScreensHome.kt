@@ -93,7 +93,7 @@ fun HomeScreen(vm: AppViewModel, nav: NavController) {
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(16.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     Modifier
@@ -108,30 +108,31 @@ fun HomeScreen(vm: AppViewModel, nav: NavController) {
                 Column(Modifier.weight(1f)) {
                     Text(
                         "ELit", color = C.Text, fontFamily = ElitFont,
-                        fontSize = 19.sp, fontWeight = FontWeight.Bold, lineHeight = 24.sp,
+                        fontSize = 19.sp, fontWeight = FontWeight.Bold, lineHeight = 28.sp,
                         maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
                     Text(
                         "English Literature · BCS Preparation",
                         color = C.Secondary, fontFamily = ElitFont, fontSize = 12.sp,
-                        lineHeight = 17.sp
+                        lineHeight = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
                 }
                 CircleButton("★") { nav.navigate("bookmarks") }
-                Spacer(Modifier.width(10.dp))
+                Spacer(Modifier.width(12.dp))
                 CircleButton("⌕") { nav.navigate("search") }
             }
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(16.dp))
             Text(
                 "My learning", color = C.Text, fontFamily = ElitFont,
-                fontSize = 32.sp, fontWeight = FontWeight.Bold, lineHeight = 40.sp
+                fontSize = 32.sp, fontWeight = FontWeight.Bold, lineHeight = 47.sp
             )
+            Spacer(Modifier.height(4.dp))
             Text(
                 "${formatCount(content.topics.size)} topics · " +
                     "${formatCount(authorCount)} authors · " +
                     "${formatCount(content.mcqs.size)} MCQs — all offline.",
                 color = C.Secondary, fontFamily = ElitFont, fontSize = 14.sp,
-                lineHeight = 20.sp
+                lineHeight = 21.sp
             )
             Spacer(Modifier.height(16.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -142,15 +143,15 @@ fun HomeScreen(vm: AppViewModel, nav: NavController) {
                         .neuSurface(16.dp, C.NeuFacePressed, C.NeuOutline, pressed = true)
                         .clip(RoundedCornerShape(16.dp))
                         .clickable { nav.navigate("search") }
-                        .padding(horizontal = 18.dp, vertical = 15.dp),
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("⌕", color = C.Tertiary, fontFamily = ElitFont, fontSize = 17.sp, lineHeight = 22.sp)
-                    Spacer(Modifier.width(10.dp))
+                    Text("⌕", color = C.Tertiary, fontFamily = ElitFont, fontSize = 17.sp, lineHeight = 22.sp, maxLines = 1, textAlign = TextAlign.Center)
+                    Spacer(Modifier.width(12.dp))
                     Text(
                         "Search topics, authors, terms…",
                         color = C.Tertiary, fontFamily = ElitFont, fontSize = 14.sp,
-                        lineHeight = 19.sp,
+                        lineHeight = 21.sp,
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f)
                     )
@@ -164,7 +165,7 @@ fun HomeScreen(vm: AppViewModel, nav: NavController) {
                         .clickable { nav.navigate("quizSession/daily/all") },
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("ϟ", color = Color.White, fontFamily = ElitFont, fontSize = 22.sp, lineHeight = 28.sp)
+                    Text("ϟ", color = Color.White, fontFamily = ElitFont, fontSize = 22.sp, lineHeight = 28.sp, maxLines = 1, textAlign = TextAlign.Center)
                 }
             }
         }
@@ -183,7 +184,7 @@ fun HomeScreen(vm: AppViewModel, nav: NavController) {
         if (continueTopic != null) {
             item {
                 SectionHeader("Continue learning")
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(12.dp))
                 Panel(Modifier.fillMaxWidth(), onClick = { nav.navigate("topic/${continueTopic.id}") }) {
                     Column {
                         FlowRow(
@@ -201,21 +202,22 @@ fun HomeScreen(vm: AppViewModel, nav: NavController) {
                             Text(
                                 "Topic $topicIndex of ${formatCount(content.topics.size)}",
                                 color = C.Tertiary, fontFamily = ElitFont, fontSize = 12.sp,
-                                lineHeight = 17.sp,
+                                lineHeight = 18.sp,
                                 modifier = Modifier.align(Alignment.CenterVertically)
                             )
                         }
                         Spacer(Modifier.height(12.dp))
                         Text(
                             continueTopic.title, color = C.Text, fontFamily = ElitFont,
-                            fontSize = 21.sp, fontWeight = FontWeight.Bold, lineHeight = 30.sp
+                            fontSize = 21.sp, fontWeight = FontWeight.Bold, lineHeight = 31.sp
                         )
+                        Spacer(Modifier.height(4.dp))
                         Text(
                             continueTopic.intro, color = C.Secondary, fontFamily = ElitFont,
                             fontSize = 13.sp, lineHeight = 19.sp,
                             maxLines = 2, overflow = TextOverflow.Ellipsis
                         )
-                        Spacer(Modifier.height(14.dp))
+                        Spacer(Modifier.height(16.dp))
                         ThinProgress(
                             if (topicTotal == 0) 0f
                             else attemptedInTopic.toFloat() / topicTotal.toFloat()
@@ -225,10 +227,10 @@ fun HomeScreen(vm: AppViewModel, nav: NavController) {
                             Text(
                                 "$attemptedInTopic of $topicTotal questions attempted",
                                 color = C.Secondary, fontFamily = ElitFont, fontSize = 12.sp,
-                                lineHeight = 17.sp,
+                                lineHeight = 18.sp,
                                 modifier = Modifier.weight(1f)
                             )
-                            Spacer(Modifier.width(10.dp))
+                            Spacer(Modifier.width(12.dp))
                             PillButton("Resume", primary = true) {
                                 nav.navigate("topic/${continueTopic.id}")
                             }
@@ -244,7 +246,7 @@ fun HomeScreen(vm: AppViewModel, nav: NavController) {
                 onClick = { nav.navigate("stats") },
                 background = C.Mint
             ) {
-                Row(Modifier.fillMaxWidth()) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
                     StatCell("$accuracy%", "Accuracy", Modifier.weight(1f))
                     StatCell("${attempts.size}", "Attempted", Modifier.weight(1f))
                     StatCell(if (streak == 1) "1 day" else "$streak days", "Streak", Modifier.weight(1f))
@@ -254,7 +256,7 @@ fun HomeScreen(vm: AppViewModel, nav: NavController) {
 
         item {
             SectionHeader("Practice")
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(12.dp))
             Row(
                 Modifier.height(IntrinsicSize.Max),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -312,7 +314,7 @@ fun HomeScreen(vm: AppViewModel, nav: NavController) {
 
         item {
             SectionHeader("Literature topics", action = "See all ›") { nav.navigate("library") }
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(12.dp))
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(categories) { cat ->
                     Chip(cat, selected = category == cat) { category = cat }
@@ -328,7 +330,7 @@ fun HomeScreen(vm: AppViewModel, nav: NavController) {
                     .map { it.questionId }.distinct().size
             ) { nav.navigate("topic/${topic.id}") }
         }
-        item { Spacer(Modifier.height(10.dp)) }
+        item { Spacer(Modifier.height(12.dp)) }
     }
 }
 
@@ -342,16 +344,22 @@ private fun HomeTile(
     onClick: () -> Unit
 ) {
     Panel(modifier.fillMaxHeight(), onClick = onClick) {
-        Column {
+        Column(
+            Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
             IconCircle(glyph, iconBg, 46)
             Spacer(Modifier.height(12.dp))
             Text(
                 title, color = C.Text, fontFamily = ElitFont,
-                fontSize = 16.sp, fontWeight = FontWeight.Bold, lineHeight = 23.sp
+                fontSize = 16.sp, fontWeight = FontWeight.Bold, lineHeight = 24.sp,
+                textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis
             )
+            Spacer(Modifier.height(4.dp))
             Text(
                 subtitle, color = C.Secondary, fontFamily = ElitFont, fontSize = 12.sp,
-                lineHeight = 17.sp
+                lineHeight = 18.sp, textAlign = TextAlign.Center,
+                maxLines = 2, overflow = TextOverflow.Ellipsis
             )
         }
     }
@@ -365,13 +373,15 @@ fun StatCell(value: String, label: String, modifier: Modifier) {
     ) {
         Text(
             value, color = C.Text, fontFamily = ElitFont,
-            fontSize = 24.sp, fontWeight = FontWeight.Bold, lineHeight = 30.sp,
-            textAlign = TextAlign.Center
+            fontSize = 24.sp, fontWeight = FontWeight.Bold, lineHeight = 35.sp,
+            textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis
         )
+        Spacer(Modifier.height(4.dp))
         Text(
             label.uppercase(), color = C.GreenDark, fontFamily = ElitFont,
             fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp,
-            lineHeight = 14.sp, textAlign = TextAlign.Center
+            lineHeight = 15.sp, textAlign = TextAlign.Center,
+            maxLines = 1, overflow = TextOverflow.Ellipsis
         )
     }
 }
@@ -392,18 +402,25 @@ fun TopicRow(
                 Column(Modifier.weight(1f)) {
                     Text(
                         topic.title, color = C.Text, fontFamily = ElitFont,
-                        fontSize = 16.sp, fontWeight = FontWeight.Bold, lineHeight = 23.sp
+                        fontSize = 16.sp, fontWeight = FontWeight.Bold, lineHeight = 24.sp,
+                        maxLines = 2, overflow = TextOverflow.Ellipsis
                     )
+                    Spacer(Modifier.height(4.dp))
                     Text(
                         "${topic.period} · ${formatCount(total)} MCQs",
                         color = C.Secondary, fontFamily = ElitFont, fontSize = 12.sp,
-                        lineHeight = 17.sp
+                        lineHeight = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
                 }
                 Spacer(Modifier.width(8.dp))
                 TagChip(
                     topic.category, pastelFor(index + 1),
-                    Modifier.widthIn(max = 120.dp).padding(top = 2.dp)
+                    Modifier.widthIn(max = 96.dp).padding(top = 2.dp)
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    "›", color = C.Tertiary, fontFamily = ElitFont, fontSize = 20.sp,
+                    lineHeight = 26.sp, maxLines = 1, modifier = Modifier.padding(top = 2.dp)
                 )
             }
             if (total > 0) {
@@ -416,7 +433,7 @@ fun TopicRow(
                     Text(
                         "${formatCount(done)}/${formatCount(total)}", color = C.Secondary,
                         fontFamily = ElitFont, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
-                        lineHeight = 17.sp, maxLines = 1
+                        lineHeight = 18.sp, maxLines = 1
                     )
                 }
             }
@@ -504,7 +521,7 @@ fun LibraryScreen(vm: AppViewModel, nav: NavController, initialTab: String = "Al
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item(key = "library-header") {
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(16.dp))
             ScreenHeader(
                 "Library",
                 "${formatCount(content.topics.size)} topics · " +
@@ -560,7 +577,7 @@ fun LibraryScreen(vm: AppViewModel, nav: NavController, initialTab: String = "Al
                         Modifier
                             .fillMaxWidth()
                             .background(C.Bg)
-                            .padding(vertical = 6.dp)
+                            .padding(vertical = 8.dp)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             SectionLabel(period, Modifier.weight(1f))
@@ -569,7 +586,7 @@ fun LibraryScreen(vm: AppViewModel, nav: NavController, initialTab: String = "Al
                                 formatCount(authorsInPeriod.size),
                                 color = C.Tertiary, fontFamily = ElitFont,
                                 fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
-                                lineHeight = 17.sp, maxLines = 1
+                                lineHeight = 18.sp, maxLines = 1
                             )
                         }
                     }
@@ -617,7 +634,7 @@ fun LibraryScreen(vm: AppViewModel, nav: NavController, initialTab: String = "Al
                         Modifier
                             .fillMaxWidth()
                             .background(C.Bg)
-                            .padding(vertical = 6.dp)
+                            .padding(vertical = 8.dp)
                     ) {
                         SectionHeader(cat)
                     }
@@ -662,7 +679,7 @@ fun LibraryScreen(vm: AppViewModel, nav: NavController, initialTab: String = "Al
                 }
             }
         }
-        item(key = "library-end") { Spacer(Modifier.height(10.dp)) }
+        item(key = "library-end") { Spacer(Modifier.height(12.dp)) }
     }
 }
 
@@ -728,9 +745,9 @@ fun TopicScreen(vm: AppViewModel, nav: NavController, topicId: String) {
             Spacer(Modifier.height(16.dp))
             Text(
                 topic.title, color = C.Text, fontFamily = ElitFont,
-                fontSize = 30.sp, fontWeight = FontWeight.Bold, lineHeight = 40.sp
+                fontSize = 30.sp, fontWeight = FontWeight.Bold, lineHeight = 44.sp
             )
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(8.dp))
             Text(
                 topic.intro, color = C.Secondary, fontFamily = ElitFont,
                 fontSize = 14.sp * scale, lineHeight = 21.sp * scale
@@ -748,7 +765,7 @@ fun TopicScreen(vm: AppViewModel, nav: NavController, topicId: String) {
 
         val englishBlock: @Composable () -> Unit = {
             SectionHeader("English explanation")
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(12.dp))
             Panel(Modifier.fillMaxWidth()) {
                 Text(
                     topic.english, color = C.Text, fontFamily = ElitFont,
@@ -758,7 +775,7 @@ fun TopicScreen(vm: AppViewModel, nav: NavController, topicId: String) {
         }
         val banglaBlock: @Composable () -> Unit = {
             SectionHeader("বাংলা ব্যাখ্যা")
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(12.dp))
             Panel(Modifier.fillMaxWidth(), background = C.LavenderSoft) {
                 Text(
                     topic.bangla, color = C.Text, fontFamily = ElitFont,
@@ -777,7 +794,7 @@ fun TopicScreen(vm: AppViewModel, nav: NavController, topicId: String) {
         if (topic.facts.isNotEmpty()) {
             item {
                 SectionHeader("Important facts")
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(12.dp))
                 Panel(Modifier.fillMaxWidth()) {
                     Column {
                         topic.facts.forEachIndexed { i, fact ->
@@ -794,10 +811,10 @@ fun TopicScreen(vm: AppViewModel, nav: NavController, topicId: String) {
                                         .clip(CircleShape)
                                         .background(C.Green)
                                 )
-                                Spacer(Modifier.width(10.dp))
+                                Spacer(Modifier.width(12.dp))
                                 Text(
                                     fact, color = C.Text, fontFamily = ElitFont,
-                                    fontSize = 14.sp * scale, lineHeight = 20.sp * scale,
+                                    fontSize = 14.sp * scale, lineHeight = 21.sp * scale,
                                     modifier = Modifier.weight(1f)
                                 )
                             }
@@ -810,7 +827,7 @@ fun TopicScreen(vm: AppViewModel, nav: NavController, topicId: String) {
         if (topic.authors.isNotEmpty()) {
             item {
                 SectionHeader("Authors & works")
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(12.dp))
                 Panel(Modifier.fillMaxWidth()) {
                     Column {
                         topic.authors.forEachIndexed { i, a ->
@@ -833,20 +850,25 @@ fun TopicScreen(vm: AppViewModel, nav: NavController, topicId: String) {
                                 Column(Modifier.weight(1f)) {
                                     Text(
                                         a.name, color = C.Text, fontFamily = ElitFont,
-                                        fontSize = 15.sp, fontWeight = FontWeight.Bold,
-                                        lineHeight = 22.sp
+                                        fontSize = 16.sp, fontWeight = FontWeight.Bold,
+                                        lineHeight = 24.sp,
+                                        maxLines = 2, overflow = TextOverflow.Ellipsis
                                     )
                                     if (a.works.isNotEmpty()) {
+                                        Spacer(Modifier.height(4.dp))
                                         Text(
                                             a.works.joinToString(" · "),
                                             color = C.Secondary, fontFamily = ElitFont, fontSize = 13.sp,
-                                            lineHeight = 19.sp
+                                            lineHeight = 19.sp,
+                                            maxLines = 2, overflow = TextOverflow.Ellipsis
                                         )
                                     }
                                     if (a.note.isNotBlank()) {
+                                        Spacer(Modifier.height(4.dp))
                                         Text(
                                             a.note, color = C.Tertiary, fontFamily = ElitFont,
-                                            fontSize = 12.sp, lineHeight = 17.sp
+                                            fontSize = 12.sp, lineHeight = 18.sp,
+                                            maxLines = 2, overflow = TextOverflow.Ellipsis
                                         )
                                     }
                                 }
@@ -855,7 +877,7 @@ fun TopicScreen(vm: AppViewModel, nav: NavController, topicId: String) {
                                     Text(
                                         "›", color = C.Tertiary,
                                         fontFamily = ElitFont, fontSize = 20.sp,
-                                        lineHeight = 26.sp,
+                                        lineHeight = 26.sp, maxLines = 1,
                                         modifier = Modifier.padding(top = 2.dp)
                                     )
                                 }
@@ -869,14 +891,24 @@ fun TopicScreen(vm: AppViewModel, nav: NavController, topicId: String) {
         if (topic.examNotes.isNotEmpty()) {
             item {
                 SectionHeader("Exam notes")
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(12.dp))
                 Panel(Modifier.fillMaxWidth(), background = C.YellowChip) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         topic.examNotes.forEach { n ->
-                            Text(
-                                "•  $n", color = C.Text, fontFamily = ElitFont,
-                                fontSize = 14.sp * scale, lineHeight = 20.sp * scale
-                            )
+                            Row {
+                                Text(
+                                    "•", color = C.Text, fontFamily = ElitFont,
+                                    fontSize = 14.sp * scale, lineHeight = 21.sp * scale,
+                                    maxLines = 1, textAlign = TextAlign.Center,
+                                    modifier = Modifier.width(16.dp)
+                                )
+                                Spacer(Modifier.width(8.dp))
+                                Text(
+                                    n, color = C.Text, fontFamily = ElitFont,
+                                    fontSize = 14.sp * scale, lineHeight = 21.sp * scale,
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
                         }
                     }
                 }
@@ -886,14 +918,25 @@ fun TopicScreen(vm: AppViewModel, nav: NavController, topicId: String) {
         if (topic.confused.isNotEmpty()) {
             item {
                 SectionHeader("Commonly confused")
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(12.dp))
                 Panel(Modifier.fillMaxWidth(), background = C.PinkSoft) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         topic.confused.forEach { n ->
-                            Text(
-                                "!  $n", color = C.Text, fontFamily = ElitFont,
-                                fontSize = 13.sp * scale, lineHeight = 19.sp * scale
-                            )
+                            Row {
+                                Text(
+                                    "!", color = C.Text, fontFamily = ElitFont,
+                                    fontSize = 13.sp * scale, lineHeight = 19.sp * scale,
+                                    fontWeight = FontWeight.Bold, maxLines = 1,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.width(16.dp)
+                                )
+                                Spacer(Modifier.width(8.dp))
+                                Text(
+                                    n, color = C.Text, fontFamily = ElitFont,
+                                    fontSize = 13.sp * scale, lineHeight = 19.sp * scale,
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
                         }
                     }
                 }
@@ -903,7 +946,7 @@ fun TopicScreen(vm: AppViewModel, nav: NavController, topicId: String) {
         if (topic.terms.isNotEmpty()) {
             item {
                 SectionHeader("Key terms")
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(12.dp))
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -923,15 +966,17 @@ fun TopicScreen(vm: AppViewModel, nav: NavController, topicId: String) {
                     Column(Modifier.weight(1f)) {
                         Text(
                             "Keep reading", color = C.Text, fontFamily = ElitFont,
-                            fontSize = 16.sp, fontWeight = FontWeight.Bold, lineHeight = 23.sp
+                            fontSize = 16.sp, fontWeight = FontWeight.Bold, lineHeight = 24.sp,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis
                         )
+                        Spacer(Modifier.height(4.dp))
                         Text(
                             "Open the reading pages for this topic.",
                             color = C.Secondary, fontFamily = ElitFont, fontSize = 12.sp,
-                            lineHeight = 17.sp
+                            lineHeight = 18.sp, maxLines = 2, overflow = TextOverflow.Ellipsis
                         )
                     }
-                    Spacer(Modifier.width(10.dp))
+                    Spacer(Modifier.width(12.dp))
                     PillButton("Open") { nav.navigate("pageText/${topic.pageStart}") }
                 }
             }
@@ -939,7 +984,7 @@ fun TopicScreen(vm: AppViewModel, nav: NavController, topicId: String) {
 
         item {
             SectionHeader("Your note")
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(12.dp))
             Panel(Modifier.fillMaxWidth()) {
                 Column {
                     NoteField(
@@ -948,20 +993,13 @@ fun TopicScreen(vm: AppViewModel, nav: NavController, topicId: String) {
                         placeholder = "Write your own note for this topic…"
                     )
                     Spacer(Modifier.height(12.dp))
-                    PillButton("Save note", primary = true) {
+                    PillButton("Save note", Modifier.fillMaxWidth(), primary = true) {
                         vm.saveNote("topic:${topic.id}", topic.title, noteDraft)
                     }
                 }
             }
         }
 
-        item {
-            PillButton(
-                "Practice this topic · $mcqCount MCQs",
-                Modifier.fillMaxWidth(),
-                accent = true
-            ) { nav.navigate("quizSession/topic/${topic.id}") }
-            Spacer(Modifier.height(14.dp))
-        }
+        item { Spacer(Modifier.height(16.dp)) }
     }
 }

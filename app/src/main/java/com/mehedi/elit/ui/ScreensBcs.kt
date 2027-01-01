@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
@@ -38,7 +39,7 @@ private fun ordinal(n: Int): String = when {
 /** BCS Preparation dashboard: progress, subject strengths, entry points. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun BcsHomeScreen(vm: AppViewModel, nav: NavController) {
+fun BcsHomeScreen(vm: AppViewModel, nav: NavController, kind: String = "exam") {
     val content by vm.content.collectAsState()
     val attempts by vm.attempts.collectAsState()
     val wrongCount = remember(attempts) { vm.wrongQuestionIds().size }
@@ -60,15 +61,19 @@ fun BcsHomeScreen(vm: AppViewModel, nav: NavController) {
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
-                        "BCS Preparation", color = C.Text, fontFamily = ElitFont,
-                        fontSize = 24.sp, fontWeight = FontWeight.Bold, lineHeight = 34.sp
+                        when (kind) {
+                            "practice" -> "BCS Practice"
+                            "reading" -> "BCS Reading"
+                            else -> "BCS Exams"
+                        }, color = C.Text, fontFamily = ElitFont,
+                        fontSize = 28.sp, fontWeight = FontWeight.Bold, lineHeight = 36.sp, maxLines = 2, overflow = TextOverflow.Ellipsis
                     )
                     Text(
                         "${ordinal(content.bcsExams.minOfOrNull { it.number } ?: 35)}–" +
                             "${ordinal(content.bcsExams.maxOfOrNull { it.number } ?: 51)} BCS · " +
                             "${formatCount(content.bcsMcqs.size)} previous questions · all subjects",
                         color = C.Secondary, fontFamily = ElitFont, fontSize = 13.sp,
-                        lineHeight = 19.sp
+                        lineHeight = 20.sp
                     )
                 }
             }
@@ -86,14 +91,19 @@ fun BcsHomeScreen(vm: AppViewModel, nav: NavController) {
                     }
                     Spacer(Modifier.height(12.dp))
                     Text(
-                        "Read a subject in detail, practise similar-type questions, " +
-                            "then sit the full previous-paper exam.",
+                        when (kind) {
+                            "practice" -> "Practise similar-type previous questions by subject, with instant detailed explanations."
+                            "reading" -> "Read every subject in detail — most tested areas first. No questions in this section."
+                            else -> "Sit full previous-paper exams with real timing and negative marking."
+                        },
                         color = C.Text, fontFamily = ElitFont, fontSize = 14.sp,
-                        lineHeight = 20.sp
+                        lineHeight = 22.sp
                     )
-                    Spacer(Modifier.height(14.dp))
-                    PillButton("Mixed model test · 50 questions", Modifier.fillMaxWidth(), primary = true) {
-                        nav.navigate("quizSession/bcsMixed/all")
+                    if (kind == "exam") {
+                        Spacer(Modifier.height(16.dp))
+                        PillButton("Mixed model test · 50 questions", Modifier.fillMaxWidth(), primary = true) {
+                            nav.navigate("quizSession/bcsMixed/all")
+                        }
                     }
                 }
             }
@@ -112,8 +122,8 @@ fun BcsHomeScreen(vm: AppViewModel, nav: NavController) {
                     }
                     Spacer(Modifier.height(12.dp))
                     ThinProgress(accuracy / 100f)
-                    if (wrongCount > 0) {
-                        Spacer(Modifier.height(14.dp))
+                    if (wrongCount > 0 && kind == "practice") {
+                        Spacer(Modifier.height(16.dp))
                         PillButton("Revise wrong answers", Modifier.fillMaxWidth(), primary = true) {
                             nav.navigate("quizSession/revision/all")
                         }
@@ -126,7 +136,7 @@ fun BcsHomeScreen(vm: AppViewModel, nav: NavController) {
             if (suppCount > 0) {
                 Panel(
                     Modifier.fillMaxWidth(), background = C.PinkSoft,
-                    onClick = { nav.navigate("supplementGk") }
+                    onClick = { nav.navigate("supplementGk/$kind") }
                 ) {
                     Row(verticalAlignment = Alignment.Top) {
                         IconCircle("G", C.PinkChip, 48)
@@ -134,7 +144,7 @@ fun BcsHomeScreen(vm: AppViewModel, nav: NavController) {
                         Column(Modifier.weight(1f)) {
                             Text(
                                 "Supplement GK", color = C.Text, fontFamily = ElitFont,
-                                fontSize = 16.sp, fontWeight = FontWeight.Bold, lineHeight = 23.sp
+                                fontSize = 17.sp, fontWeight = FontWeight.Bold, lineHeight = 24.sp, maxLines = 2, overflow = TextOverflow.Ellipsis
                             )
                             Text(
                                 "${formatCount(suppCount)} verified GK questions · " +
@@ -143,11 +153,13 @@ fun BcsHomeScreen(vm: AppViewModel, nav: NavController) {
                                 fontSize = 12.sp, lineHeight = 18.sp
                             )
                         }
+                        Spacer(Modifier.width(8.dp))
                         TagChip("Open", C.PinkChip, Modifier.padding(top = 2.dp))
                     }
                 }
             }
         }
+        if (kind == "exam") {
         item { SectionHeader("Previous BCS exams") }
         itemsIndexed(content.bcsExams.sortedByDescending { it.number }) { i, exam ->
             val count = content.bcsQuestionsForExam(exam.number).size
@@ -163,18 +175,24 @@ fun BcsHomeScreen(vm: AppViewModel, nav: NavController) {
                             "${ordinal(exam.number)} BCS" +
                                 if (exam.type == "Special") " (Special)" else "",
                             color = C.Text, fontFamily = ElitFont,
-                            fontSize = 16.sp, fontWeight = FontWeight.Bold, lineHeight = 23.sp
+                            fontSize = 17.sp, fontWeight = FontWeight.Bold, lineHeight = 24.sp, maxLines = 2, overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             "${exam.date} · ${exam.minutes} minutes",
                             color = C.Secondary, fontFamily = ElitFont, fontSize = 12.sp, lineHeight = 18.sp
                         )
                     }
+                    Spacer(Modifier.width(8.dp))
                     TagChip("$count questions", pastelFor(i + 1), Modifier.padding(top = 2.dp))
                 }
             }
         }
-        item { SectionHeader("Subjects — read, then practise similar") }
+        }
+        item { SectionHeader(when (kind) {
+            "practice" -> "Subjects — similar-type practice"
+            "reading" -> "Subjects — read in detail"
+            else -> "Subjects — timed subject tests"
+        }) }
         itemsIndexed(content.bcsSubjects) { i, subject ->
             val count = content.bcsQuestionsForSubject(subject.id).size
             val subAttempts = bcsAttempts.filter { a ->
@@ -184,7 +202,7 @@ fun BcsHomeScreen(vm: AppViewModel, nav: NavController) {
                 else subAttempts.count { it.correct } * 100 / subAttempts.size
             Panel(
                 Modifier.fillMaxWidth(),
-                onClick = { nav.navigate("bcsSubject/${subject.id}") }
+                onClick = { nav.navigate("bcsSubject/${subject.id}/$kind") }
             ) {
                 Row(verticalAlignment = Alignment.Top) {
                     IconCircle(subject.title.take(1), pastelFor(i + 2), 48)
@@ -192,7 +210,7 @@ fun BcsHomeScreen(vm: AppViewModel, nav: NavController) {
                     Column(Modifier.weight(1f)) {
                         Text(
                             subject.title, color = C.Text, fontFamily = ElitFont,
-                            fontSize = 15.sp, fontWeight = FontWeight.Bold, lineHeight = 22.sp
+                            fontSize = 17.sp, fontWeight = FontWeight.Bold, lineHeight = 24.sp, maxLines = 2, overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             "${subject.banglaTitle} · ${subject.marks} marks" +
@@ -200,11 +218,12 @@ fun BcsHomeScreen(vm: AppViewModel, nav: NavController) {
                             color = C.Secondary, fontFamily = ElitFont, fontSize = 12.sp, lineHeight = 18.sp
                         )
                     }
+                    Spacer(Modifier.width(8.dp))
                     TagChip("$count MCQs", pastelFor(i + 3), Modifier.padding(top = 2.dp))
                 }
             }
         }
-        item { Spacer(Modifier.height(14.dp)) }
+        item { Spacer(Modifier.height(16.dp)) }
     }
 }
 
@@ -230,11 +249,11 @@ fun BcsExamScreen(vm: AppViewModel, nav: NavController, number: Int) {
                         "${ordinal(number)} BCS Preliminary" +
                             if (exam?.type == "Special") " (Special)" else "",
                         color = C.Text, fontFamily = ElitFont,
-                        fontSize = 21.sp, fontWeight = FontWeight.Bold, lineHeight = 30.sp
+                        fontSize = 20.sp, fontWeight = FontWeight.Bold, lineHeight = 28.sp, maxLines = 2, overflow = TextOverflow.Ellipsis
                     )
                     Text(
                         exam?.date ?: "", color = C.Secondary,
-                        fontFamily = ElitFont, fontSize = 13.sp, lineHeight = 19.sp
+                        fontFamily = ElitFont, fontSize = 13.sp, lineHeight = 20.sp
                     )
                 }
             }
@@ -251,7 +270,7 @@ fun BcsExamScreen(vm: AppViewModel, nav: NavController, number: Int) {
                         TagChip("−0.50 per wrong", C.PinkChip)
                     }
                     if (!exam?.note.isNullOrEmpty()) {
-                        Spacer(Modifier.height(10.dp))
+                        Spacer(Modifier.height(12.dp))
                         Text(
                             exam!!.note, color = C.Text, fontFamily = ElitFont,
                             fontSize = 13.sp, lineHeight = 20.sp
@@ -260,7 +279,7 @@ fun BcsExamScreen(vm: AppViewModel, nav: NavController, number: Int) {
                     Spacer(Modifier.height(12.dp))
                     Text(
                         "Instructions", color = C.Text, fontFamily = ElitFont,
-                        fontSize = 15.sp, fontWeight = FontWeight.Bold, lineHeight = 22.sp
+                        fontSize = 17.sp, fontWeight = FontWeight.Bold, lineHeight = 24.sp
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
@@ -274,46 +293,44 @@ fun BcsExamScreen(vm: AppViewModel, nav: NavController, number: Int) {
                     Text(
                         "Total Questions: ${questions.size} · Total Time: ${exam?.minutes ?: 120} min",
                         color = C.Text, fontFamily = ElitFont,
-                        fontSize = 13.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold
+                        fontSize = 13.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold
                     )
-                    Spacer(Modifier.height(14.dp))
+                    Spacer(Modifier.height(16.dp))
                     PillButton("Start Quiz · Sit full exam", Modifier.fillMaxWidth(), primary = true) {
                         nav.navigate("quizSession/bcsFull/$number")
                     }
                 }
             }
         }
-        item { SectionHeader("Subject breakdown — tap to read in detail") }
+        item { SectionHeader("Subject breakdown") }
         itemsIndexed(content.bcsSubjects) { i, subject ->
             val count = questions.count { it.topicId == subject.id }
-            Panel(
-                Modifier.fillMaxWidth(),
-                onClick = { nav.navigate("bcsSubject/${subject.id}") }
-            ) {
+            Panel(Modifier.fillMaxWidth()) {
                 Row(verticalAlignment = Alignment.Top) {
                     IconCircle(subject.title.take(1), pastelFor(i), 44)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(
                             subject.title, color = C.Text, fontFamily = ElitFont,
-                            fontSize = 15.sp, fontWeight = FontWeight.Bold, lineHeight = 22.sp
+                            fontSize = 17.sp, fontWeight = FontWeight.Bold, lineHeight = 24.sp, maxLines = 2, overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             "${subject.marks} marks in prelim",
                             color = C.Secondary, fontFamily = ElitFont, fontSize = 12.sp, lineHeight = 18.sp
                         )
                     }
-                    TagChip("$count in this BCS", pastelFor(i + 1), Modifier.padding(top = 1.dp))
+                    Spacer(Modifier.width(8.dp))
+                    TagChip("$count in this BCS", pastelFor(i + 1), Modifier.padding(top = 2.dp))
                 }
             }
         }
-        item { Spacer(Modifier.height(14.dp)) }
+        item { Spacer(Modifier.height(16.dp)) }
     }
 }
 
 /** Subject reading in detail + similar-type practice + subject test. */
 @Composable
-fun BcsSubjectScreen(vm: AppViewModel, nav: NavController, subjectId: String) {
+fun BcsSubjectScreen(vm: AppViewModel, nav: NavController, subjectId: String, kind: String = "reading") {
     val content by vm.content.collectAsState()
     val subject = content.bcsSubject(subjectId)
     val count = content.bcsQuestionsForSubject(subjectId).size
@@ -330,26 +347,29 @@ fun BcsSubjectScreen(vm: AppViewModel, nav: NavController, subjectId: String) {
                 Column(Modifier.weight(1f)) {
                     Text(
                         subject?.title ?: "Subject", color = C.Text, fontFamily = ElitFont,
-                        fontSize = 21.sp, fontWeight = FontWeight.Bold, lineHeight = 30.sp
+                        fontSize = 20.sp, fontWeight = FontWeight.Bold, lineHeight = 28.sp, maxLines = 2, overflow = TextOverflow.Ellipsis
                     )
                     Text(
                         "${subject?.banglaTitle ?: ""} · ${subject?.marks ?: 0} marks · $count previous questions",
-                        color = C.Secondary, fontFamily = ElitFont, fontSize = 13.sp, lineHeight = 19.sp
+                        color = C.Secondary, fontFamily = ElitFont, fontSize = 13.sp, lineHeight = 20.sp
                     )
                 }
             }
         }
-        if (subject != null && subject.focus.isNotEmpty()) {
+        if (kind == "reading" && subject != null && subject.focus.isNotEmpty()) {
             item {
                 Panel(Modifier.fillMaxWidth(), background = C.YellowChip) {
                     Column {
                         Text(
                             "Most tested areas", color = C.Text, fontFamily = ElitFont,
-                            fontSize = 15.sp, fontWeight = FontWeight.Bold, lineHeight = 22.sp
+                            fontSize = 17.sp, fontWeight = FontWeight.Bold, lineHeight = 24.sp
                         )
-                        Spacer(Modifier.height(6.dp))
+                        Spacer(Modifier.height(8.dp))
                         subject.focus.forEach { f ->
-                            Row(verticalAlignment = Alignment.Top) {
+                            Row(
+                                Modifier.padding(bottom = 4.dp),
+                                verticalAlignment = Alignment.Top
+                            ) {
                                 Text(
                                     "•", color = C.Text, fontFamily = ElitFont,
                                     fontSize = 13.sp, lineHeight = 20.sp
@@ -366,18 +386,19 @@ fun BcsSubjectScreen(vm: AppViewModel, nav: NavController, subjectId: String) {
                 }
             }
         }
+        if (kind == "reading") {
         item { SectionHeader("Read in detail") }
         itemsIndexed(subject?.reading ?: emptyList()) { _, section ->
             Panel(Modifier.fillMaxWidth()) {
                 Column {
                     Text(
                         section.heading, color = C.Text, fontFamily = ElitFont,
-                        fontSize = 16.sp, fontWeight = FontWeight.Bold, lineHeight = 23.sp
+                        fontSize = 17.sp, fontWeight = FontWeight.Bold, lineHeight = 24.sp
                     )
                     Spacer(Modifier.height(8.dp))
                     Text(
                         section.body, color = C.Text, fontFamily = ElitFont,
-                        fontSize = 14.sp, lineHeight = 21.sp
+                        fontSize = 14.sp, lineHeight = 22.sp
                     )
                     if (section.bodyBn.isNotEmpty()) {
                         Spacer(Modifier.height(8.dp))
@@ -389,39 +410,46 @@ fun BcsSubjectScreen(vm: AppViewModel, nav: NavController, subjectId: String) {
                 }
             }
         }
+        }
+        if (kind != "reading") {
         item {
             Panel(Modifier.fillMaxWidth(), background = C.LavenderSoft) {
                 Column {
                     Text(
-                        "Now practise similar-type questions",
+                        if (kind == "exam") "Timed subject test" else "Similar-type practice",
                         color = C.Text, fontFamily = ElitFont,
-                        fontSize = 16.sp, fontWeight = FontWeight.Bold, lineHeight = 23.sp
+                        fontSize = 17.sp, fontWeight = FontWeight.Bold, lineHeight = 24.sp
                     )
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(Modifier.height(8.dp))
                     Text(
-                        "Previous BCS questions of this subject, with detailed explanations.",
+                        if (kind == "exam") "30 timed questions. Answers and detailed explanations appear after you submit."
+                        else "Previous BCS questions of this subject, with instant detailed explanations.",
                         color = C.Secondary, fontFamily = ElitFont, fontSize = 13.sp,
-                        lineHeight = 19.sp
+                        lineHeight = 20.sp
                     )
-                    Spacer(Modifier.height(14.dp))
-                    PillButton("Similar-type practice · 20", Modifier.fillMaxWidth(), primary = true) {
-                        nav.navigate("quizSession/bcsSimilar/$subjectId")
+                    Spacer(Modifier.height(16.dp))
+                    if (kind == "practice") {
+                        PillButton("Similar-type practice · 20", Modifier.fillMaxWidth(), primary = true) {
+                            nav.navigate("quizSession/bcsSimilar/$subjectId")
+                        }
                     }
-                    Spacer(Modifier.height(10.dp))
-                    PillButton("Subject test · 30 timed", Modifier.fillMaxWidth(), accent = true) {
-                        nav.navigate("quizSession/bcsSubjectTest/$subjectId")
+                    if (kind == "exam") {
+                        PillButton("Subject test · 30 timed", Modifier.fillMaxWidth(), accent = true) {
+                            nav.navigate("quizSession/bcsSubjectTest/$subjectId")
+                        }
                     }
                 }
             }
         }
-        item { Spacer(Modifier.height(14.dp)) }
+        }
+        item { Spacer(Modifier.height(16.dp)) }
     }
 }
 
 /** Supplement GK set: every question from the supplement, by subject. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun SupplementGkScreen(vm: AppViewModel, nav: NavController) {
+fun SupplementGkScreen(vm: AppViewModel, nav: NavController, kind: String = "practice") {
     val content by vm.content.collectAsState()
     val supp = remember(content) { content.bcsMcqs.filter { "supplement-gk" in it.exams } }
     LazyColumn(
@@ -435,14 +463,18 @@ fun SupplementGkScreen(vm: AppViewModel, nav: NavController) {
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
-                        "Supplement GK", color = C.Text, fontFamily = ElitFont,
-                        fontSize = 24.sp, fontWeight = FontWeight.Bold, lineHeight = 34.sp
+                        when (kind) {
+                            "exam" -> "Supplement GK Exam"
+                            "reading" -> "GK Reading"
+                            else -> "Supplement GK Practice"
+                        }, color = C.Text, fontFamily = ElitFont,
+                        fontSize = 28.sp, fontWeight = FontWeight.Bold, lineHeight = 36.sp, maxLines = 2, overflow = TextOverflow.Ellipsis
                     )
                     Text(
                         "${formatCount(supp.size)} questions · answers verified · " +
                             "detailed explanations in English and বাংলা",
                         color = C.Secondary, fontFamily = ElitFont,
-                        fontSize = 13.sp, lineHeight = 19.sp
+                        fontSize = 13.sp, lineHeight = 20.sp
                     )
                 }
             }
@@ -461,22 +493,28 @@ fun SupplementGkScreen(vm: AppViewModel, nav: NavController) {
                     }
                     Spacer(Modifier.height(12.dp))
                     Text(
-                        "Previous BCS general-knowledge questions collected subject by subject. " +
-                            "Practise with instant explanations, sit a timed set, or browse every question in order.",
+                        when (kind) {
+                            "exam" -> "Timed GK sets only. Answers and detailed explanations appear after you submit."
+                            "reading" -> "Read Bangladesh, International, Geography and Ethics in detail. No questions in this section."
+                            else -> "Practise with instant detailed explanations, or browse every question in order."
+                        },
                         color = C.Text, fontFamily = ElitFont,
-                        fontSize = 14.sp, lineHeight = 21.sp
+                        fontSize = 14.sp, lineHeight = 22.sp
                     )
-                    Spacer(Modifier.height(14.dp))
-                    PillButton("Practice · 20 questions", Modifier.fillMaxWidth(), primary = true) {
-                        nav.navigate("quizSession/suppPractice/all")
+                    Spacer(Modifier.height(16.dp))
+                    if (kind == "practice") {
+                        PillButton("Practice · 20 questions", Modifier.fillMaxWidth(), primary = true) {
+                            nav.navigate("quizSession/suppPractice/all")
+                        }
+                        Spacer(Modifier.height(12.dp))
+                        PillButton("Browse all ${formatCount(supp.size)} in order", Modifier.fillMaxWidth()) {
+                            nav.navigate("quizSession/suppAll/all")
+                        }
                     }
-                    Spacer(Modifier.height(10.dp))
-                    PillButton("Timed exam · 25 questions", Modifier.fillMaxWidth(), accent = true) {
-                        nav.navigate("quizSession/suppExam/all")
-                    }
-                    Spacer(Modifier.height(10.dp))
-                    PillButton("Browse all ${formatCount(supp.size)} in order", Modifier.fillMaxWidth()) {
-                        nav.navigate("quizSession/suppAll/all")
+                    if (kind == "exam") {
+                        PillButton("Timed exam · 25 questions", Modifier.fillMaxWidth(), accent = true) {
+                            nav.navigate("quizSession/suppExam/all")
+                        }
                     }
                 }
             }
@@ -493,28 +531,34 @@ fun SupplementGkScreen(vm: AppViewModel, nav: NavController) {
                             Column(Modifier.weight(1f)) {
                                 Text(
                                     subject.title, color = C.Text, fontFamily = ElitFont,
-                                    fontSize = 15.sp, fontWeight = FontWeight.Bold, lineHeight = 22.sp
+                                    fontSize = 17.sp, fontWeight = FontWeight.Bold, lineHeight = 24.sp, maxLines = 2, overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
                                     subject.banglaTitle, color = C.Secondary,
                                     fontFamily = ElitFont, fontSize = 12.sp, lineHeight = 18.sp
                                 )
                             }
+                            Spacer(Modifier.width(8.dp))
                             TagChip("$count MCQs", pastelFor(i + 2), Modifier.padding(top = 2.dp))
                         }
                         Spacer(Modifier.height(12.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            PillButton("Practice 20", Modifier.weight(1f), primary = true) {
-                                nav.navigate("quizSession/suppPractice/${subject.id}")
+                        if (kind == "reading") {
+                            PillButton("Read in detail", Modifier.fillMaxWidth(), primary = true) {
+                                nav.navigate("bcsSubject/${subject.id}/reading")
                             }
-                            PillButton("Timed 25", Modifier.weight(1f), accent = true) {
+                        } else if (kind == "exam") {
+                            PillButton("Timed 25", Modifier.fillMaxWidth(), accent = true) {
                                 nav.navigate("quizSession/suppExam/${subject.id}")
+                            }
+                        } else {
+                            PillButton("Practice 20", Modifier.fillMaxWidth(), primary = true) {
+                                nav.navigate("quizSession/suppPractice/${subject.id}")
                             }
                         }
                     }
                 }
             }
         }
-        item { Spacer(Modifier.height(14.dp)) }
+        item { Spacer(Modifier.height(16.dp)) }
     }
 }

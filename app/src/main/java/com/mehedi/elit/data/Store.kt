@@ -41,7 +41,12 @@ class Store(private val context: Context) {
             val base = ContentParser.parse(json)
             try {
                 val bcsJson = context.assets.open("bcs.json").bufferedReader().use { it.readText() }
-                val (exams, subjects, questions) = ContentParser.parseBcs(bcsJson)
+                val (exams, subjects, firstQuestions) = ContentParser.parseBcs(bcsJson)
+                val questions = ArrayList(firstQuestions)
+                for (part in listOf("bcs2.json", "bcs3.json", "bcs4.json")) {
+                    val partJson = context.assets.open(part).bufferedReader().use { it.readText() }
+                    questions.addAll(ContentParser.parseBcs(partJson).third)
+                }
                 base.copy(bcsExams = exams, bcsSubjects = subjects, bcsMcqs = questions)
             } catch (e: Exception) {
                 base

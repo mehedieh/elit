@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -82,8 +83,8 @@ fun AuthorRow(
                 Column(Modifier.weight(1f)) {
                     Text(
                         author.name, color = C.Text, fontFamily = ElitFont,
-                        fontSize = 16.sp, fontWeight = FontWeight.Bold, lineHeight = 23.sp,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis
+                        fontSize = 16.sp, fontWeight = FontWeight.Bold, lineHeight = 24.sp,
+                        maxLines = 2, overflow = TextOverflow.Ellipsis
                     )
                     val meta = listOf(
                         author.dates,
@@ -92,9 +93,10 @@ fun AuthorRow(
                         if (mcqCount > 0) "${formatCount(mcqCount)} MCQs" else ""
                     ).filter { it.isNotBlank() }.joinToString(" · ")
                     if (meta.isNotEmpty()) {
+                        Spacer(Modifier.height(4.dp))
                         Text(
                             meta, color = C.Secondary, fontFamily = ElitFont,
-                            fontSize = 12.sp, lineHeight = 17.sp,
+                            fontSize = 12.sp, lineHeight = 18.sp,
                             maxLines = 1, overflow = TextOverflow.Ellipsis
                         )
                     }
@@ -103,13 +105,13 @@ fun AuthorRow(
                 if (author.period.isNotBlank()) {
                     TagChip(
                         author.period, pastelFor(index + 1),
-                        Modifier.widthIn(max = 120.dp).padding(top = 2.dp)
+                        Modifier.widthIn(max = 96.dp).padding(top = 2.dp)
                     )
-                    Spacer(Modifier.width(4.dp))
+                    Spacer(Modifier.width(8.dp))
                 }
                 Text(
                     "›", color = C.Tertiary, fontFamily = ElitFont, fontSize = 20.sp,
-                    lineHeight = 26.sp, modifier = Modifier.padding(top = 2.dp)
+                    lineHeight = 26.sp, maxLines = 1, modifier = Modifier.padding(top = 2.dp)
                 )
             }
             if (mcqCount > 0) {
@@ -125,7 +127,7 @@ fun AuthorRow(
                         "${formatCount(attemptedCount)}/${formatCount(mcqCount)}",
                         color = C.Secondary, fontFamily = ElitFont,
                         fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
-                        lineHeight = 17.sp, maxLines = 1
+                        lineHeight = 18.sp, maxLines = 1
                     )
                 }
             }
@@ -150,15 +152,24 @@ fun QuoteRow(quote: QuoteItem, index: Int, onAuthorClick: ((String) -> Unit)? = 
             Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (quote.author.isNotBlank()) {
-                    TagChip(quote.author, pastelFor(index), Modifier.widthIn(max = 180.dp))
+                    TagChip(quote.author, pastelFor(index), Modifier.widthIn(max = 160.dp))
                     Spacer(Modifier.width(8.dp))
                 }
                 if (quote.work.isNotBlank()) {
                     Text(
                         quote.work, color = C.Secondary, fontFamily = ElitFont,
-                        fontSize = 12.sp, lineHeight = 17.sp,
+                        fontSize = 12.sp, lineHeight = 18.sp,
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f)
+                    )
+                } else {
+                    Spacer(Modifier.weight(1f))
+                }
+                if (clickable) {
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        "›", color = C.Tertiary, fontFamily = ElitFont, fontSize = 20.sp,
+                        lineHeight = 26.sp, maxLines = 1
                     )
                 }
             }
@@ -183,18 +194,23 @@ fun EpithetRow(epithet: EpithetItem, index: Int, onAuthorClick: ((String) -> Uni
             Column(Modifier.weight(1f)) {
                 Text(
                     epithet.epithet, color = C.Text, fontFamily = ElitFont,
-                    fontSize = 15.sp, fontWeight = FontWeight.Bold, lineHeight = 22.sp
+                    fontSize = 16.sp, fontWeight = FontWeight.Bold, lineHeight = 24.sp,
+                    maxLines = 2, overflow = TextOverflow.Ellipsis
                 )
                 if (epithet.person.isNotBlank()) {
+                    Spacer(Modifier.height(4.dp))
                     Text(
                         epithet.person, color = C.Secondary, fontFamily = ElitFont,
-                        fontSize = 13.sp, lineHeight = 19.sp
+                        fontSize = 13.sp, lineHeight = 19.sp,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
                 }
                 if (epithet.detail.isNotBlank()) {
+                    Spacer(Modifier.height(4.dp))
                     Text(
                         epithet.detail, color = C.Tertiary, fontFamily = ElitFont,
-                        fontSize = 12.sp, lineHeight = 17.sp
+                        fontSize = 12.sp, lineHeight = 18.sp,
+                        maxLines = 2, overflow = TextOverflow.Ellipsis
                     )
                 }
             }
@@ -202,7 +218,7 @@ fun EpithetRow(epithet: EpithetItem, index: Int, onAuthorClick: ((String) -> Uni
                 Spacer(Modifier.width(8.dp))
                 Text(
                     "›", color = C.Tertiary, fontFamily = ElitFont, fontSize = 20.sp,
-                    lineHeight = 26.sp, modifier = Modifier.padding(top = 2.dp)
+                    lineHeight = 26.sp, maxLines = 1, modifier = Modifier.padding(top = 2.dp)
                 )
             }
         }
@@ -238,8 +254,8 @@ fun AuthorScreen(vm: AppViewModel, nav: NavController, authorId: String) {
                 "This author is not in the bundled directory yet. " +
                     "Browse the Authors tab in Library for everyone included."
             )
-            Spacer(Modifier.height(14.dp))
-            PillButton("Open author directory", primary = true) { nav.navigate("authors") }
+            Spacer(Modifier.height(16.dp))
+            PillButton("Open author directory", Modifier.fillMaxWidth(), primary = true) { nav.navigate("authors") }
         }
         return
     }
@@ -300,20 +316,23 @@ fun AuthorScreen(vm: AppViewModel, nav: NavController, authorId: String) {
                         Text(
                             authorInitial(author.name), color = C.Ink,
                             fontFamily = ElitFont, fontSize = 28.sp,
-                            fontWeight = FontWeight.Bold, lineHeight = 34.sp,
-                            maxLines = 1
+                            fontWeight = FontWeight.Bold, lineHeight = 41.sp,
+                            maxLines = 1, textAlign = TextAlign.Center
                         )
                     }
-                    Spacer(Modifier.width(14.dp))
+                    Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(
                             author.name, color = C.Text, fontFamily = ElitFont,
-                            fontSize = 24.sp, fontWeight = FontWeight.Bold, lineHeight = 34.sp
+                            fontSize = 24.sp, fontWeight = FontWeight.Bold, lineHeight = 35.sp,
+                            maxLines = 3, overflow = TextOverflow.Ellipsis
                         )
                         if (author.dates.isNotBlank()) {
+                            Spacer(Modifier.height(4.dp))
                             Text(
                                 author.dates, color = C.Secondary,
-                                fontFamily = ElitFont, fontSize = 14.sp, lineHeight = 20.sp
+                                fontFamily = ElitFont, fontSize = 14.sp, lineHeight = 21.sp,
+                                maxLines = 2, overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
@@ -338,7 +357,7 @@ fun AuthorScreen(vm: AppViewModel, nav: NavController, authorId: String) {
                 }
             }
             if (linkedMcqs.isNotEmpty()) {
-                Spacer(Modifier.height(14.dp))
+                Spacer(Modifier.height(16.dp))
                 Panel(Modifier.fillMaxWidth()) {
                     Column {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -346,18 +365,18 @@ fun AuthorScreen(vm: AppViewModel, nav: NavController, authorId: String) {
                                 "Your progress on this author",
                                 color = C.Text, fontFamily = ElitFont,
                                 fontSize = 14.sp, fontWeight = FontWeight.Bold,
-                                lineHeight = 20.sp,
+                                lineHeight = 21.sp,
                                 modifier = Modifier.weight(1f)
                             )
-                            Spacer(Modifier.width(10.dp))
+                            Spacer(Modifier.width(12.dp))
                             Text(
                                 "${formatCount(attempted)}/${formatCount(linkedMcqs.size)}",
                                 color = C.Secondary, fontFamily = ElitFont,
                                 fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
-                                lineHeight = 17.sp, maxLines = 1
+                                lineHeight = 18.sp, maxLines = 1
                             )
                         }
-                        Spacer(Modifier.height(10.dp))
+                        Spacer(Modifier.height(12.dp))
                         ThinProgress(
                             (attempted.toFloat() / linkedMcqs.size.toFloat()).coerceIn(0f, 1f)
                         )
@@ -368,7 +387,7 @@ fun AuthorScreen(vm: AppViewModel, nav: NavController, authorId: String) {
 
         val englishBlock: @Composable () -> Unit = {
             SectionHeader("About ${author.name.substringAfterLast(' ')}")
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(12.dp))
             Panel(Modifier.fillMaxWidth()) {
                 Text(
                     author.explanationEn, color = C.Text, fontFamily = ElitFont,
@@ -378,7 +397,7 @@ fun AuthorScreen(vm: AppViewModel, nav: NavController, authorId: String) {
         }
         val banglaBlock: @Composable () -> Unit = {
             SectionHeader("বাংলা ব্যাখ্যা")
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(12.dp))
             Panel(Modifier.fillMaxWidth(), background = C.LavenderSoft) {
                 Text(
                     author.explanationBn, color = C.Text, fontFamily = ElitFont,
@@ -397,7 +416,7 @@ fun AuthorScreen(vm: AppViewModel, nav: NavController, authorId: String) {
         if (author.works.isNotEmpty()) {
             item {
                 SectionHeader("Major works")
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(12.dp))
                 Panel(Modifier.fillMaxWidth()) {
                     Column {
                         author.works.forEachIndexed { i, work ->
@@ -411,8 +430,9 @@ fun AuthorScreen(vm: AppViewModel, nav: NavController, authorId: String) {
                                 Spacer(Modifier.width(12.dp))
                                 Text(
                                     work.title, color = C.Text, fontFamily = ElitFont,
-                                    fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
-                                    lineHeight = 22.sp,
+                                    fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
+                                    lineHeight = 24.sp,
+                                    maxLines = 2, overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.weight(1f).padding(top = 8.dp)
                                 )
                                 if (work.year.isNotBlank()) {
@@ -432,7 +452,7 @@ fun AuthorScreen(vm: AppViewModel, nav: NavController, authorId: String) {
         if (author.facts.isNotEmpty()) {
             item {
                 SectionHeader("Key facts")
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(12.dp))
                 Panel(Modifier.fillMaxWidth()) {
                     Column {
                         author.facts.forEachIndexed { i, fact ->
@@ -449,10 +469,10 @@ fun AuthorScreen(vm: AppViewModel, nav: NavController, authorId: String) {
                                         .clip(CircleShape)
                                         .background(C.Green)
                                 )
-                                Spacer(Modifier.width(10.dp))
+                                Spacer(Modifier.width(12.dp))
                                 Text(
                                     fact, color = C.Text, fontFamily = ElitFont,
-                                    fontSize = 14.sp * scale, lineHeight = 20.sp * scale,
+                                    fontSize = 14.sp * scale, lineHeight = 21.sp * scale,
                                     modifier = Modifier.weight(1f)
                                 )
                             }
@@ -475,17 +495,20 @@ fun AuthorScreen(vm: AppViewModel, nav: NavController, authorId: String) {
                             Text(
                                 "Read the topic", color = C.Text, fontFamily = ElitFont,
                                 fontSize = 16.sp, fontWeight = FontWeight.Bold,
-                                lineHeight = 23.sp
+                                lineHeight = 24.sp, maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
+                            Spacer(Modifier.height(4.dp))
                             Text(
                                 relatedTopic.title, color = C.Secondary,
-                                fontFamily = ElitFont, fontSize = 12.sp, lineHeight = 17.sp
+                                fontFamily = ElitFont, fontSize = 12.sp, lineHeight = 18.sp,
+                                maxLines = 2, overflow = TextOverflow.Ellipsis
                             )
                         }
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            "›", color = C.Tertiary, fontFamily = ElitFont, fontSize = 22.sp,
-                            lineHeight = 28.sp
+                            "›", color = C.Tertiary, fontFamily = ElitFont, fontSize = 20.sp,
+                            lineHeight = 26.sp, maxLines = 1
                         )
                     }
                 }
@@ -494,7 +517,7 @@ fun AuthorScreen(vm: AppViewModel, nav: NavController, authorId: String) {
 
         item {
             SectionHeader("Your note")
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(12.dp))
             Panel(Modifier.fillMaxWidth()) {
                 Column {
                     NoteField(
@@ -503,7 +526,7 @@ fun AuthorScreen(vm: AppViewModel, nav: NavController, authorId: String) {
                         placeholder = "Write your own note for this author…"
                     )
                     Spacer(Modifier.height(12.dp))
-                    PillButton("Save note", primary = true) {
+                    PillButton("Save note", Modifier.fillMaxWidth(), primary = true) {
                         vm.saveNote("author:${author.id}", author.name, noteDraft)
                     }
                 }
@@ -528,10 +551,11 @@ fun AuthorScreen(vm: AppViewModel, nav: NavController, authorId: String) {
                     "Questions linked to ${author.name} will appear here as content grows. " +
                         "Meanwhile, topic practice covers this period.",
                     color = C.Secondary, fontFamily = ElitFont,
-                    fontSize = 12.sp, lineHeight = 17.sp
+                    fontSize = 12.sp, lineHeight = 18.sp, textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp)
                 )
             }
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(16.dp))
         }
     }
 }
