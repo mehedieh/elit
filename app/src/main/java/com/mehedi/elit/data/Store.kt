@@ -38,19 +38,44 @@ class Store(private val context: Context) {
     fun loadContent(): Content {
         return try {
             val json = context.assets.open("content.json").bufferedReader().use { it.readText() }
-            val base = ContentParser.parse(json)
+            var result = ContentParser.parse(json)
+            // BCS parts (tolerant: a missing part keeps what loaded).
             try {
                 val bcsJson = context.assets.open("bcs.json").bufferedReader().use { it.readText() }
                 val (exams, subjects, firstQuestions) = ContentParser.parseBcs(bcsJson)
                 val questions = ArrayList(firstQuestions)
                 for (part in listOf("bcs2.json", "bcs3.json", "bcs4.json")) {
-                    val partJson = context.assets.open(part).bufferedReader().use { it.readText() }
-                    questions.addAll(ContentParser.parseBcs(partJson).third)
+                    try {
+                        val partJson = context.assets.open(part).bufferedReader().use { it.readText() }
+                        questions.addAll(ContentParser.parseBcs(partJson).third)
+                    } catch (e: Exception) { /* keep loaded parts */ }
                 }
-                base.copy(bcsExams = exams, bcsSubjects = subjects, bcsMcqs = questions)
-            } catch (e: Exception) {
-                base
+                result = result.copy(bcsExams = exams, bcsSubjects = subjects, bcsMcqs = questions)
+            } catch (e: Exception) { /* literature content still usable */ }
+            // Topic Guru parts: topic.json + topicq1..N + study1..N, each
+            // tolerant so one missing part never blocks the rest.
+            try {
+                val topicJson = context.assets.open("topic.json").bufferedReader().use { it.readText() }
+                val (defs, classification) = ContentParser.parseTopic(topicJson)
+                result = result.copy(topicDefs = defs, classification = classification)
+            } catch (e: Exception) { /* no topic defs */ }
+            val topicQuestions = ArrayList<Mcq>()
+            for (i in 1..12) {
+                try {
+                    val part = context.assets.open("topicq$i.json").bufferedReader().use { it.readText() }
+                    topicQuestions.addAll(ContentParser.parseTopicQuestions(part))
+                } catch (e: Exception) { break }
             }
+            if (topicQuestions.isNotEmpty()) result = result.copy(topicMcqs = topicQuestions)
+            val study = ArrayList<StudySection>()
+            for (i in 1..12) {
+                try {
+                    val part = context.assets.open("study$i.json").bufferedReader().use { it.readText() }
+                    study.addAll(ContentParser.parseStudySections(part))
+                } catch (e: Exception) { break }
+            }
+            if (study.isNotEmpty()) result = result.copy(studySections = study)
+            result
         } catch (e: Exception) {
             Content.EMPTY
         }

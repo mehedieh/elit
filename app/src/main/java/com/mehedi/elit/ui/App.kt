@@ -193,6 +193,30 @@ fun ElitApp(vm: AppViewModel = viewModel()) {
                 ) { entry ->
                     PdfViewScreen(vm, nav, entry.arguments?.getString("uri") ?: "")
                 }
+                composable("topicGuru") { TopicGuruScreen(vm, nav) }
+                composable("englit") { EngLitScreen(vm, nav) }
+                composable(
+                    "englitSection/{number}",
+                    arguments = listOf(navArgument("number") { type = NavType.IntType })
+                ) { entry ->
+                    EngLitSectionScreen(vm, nav, entry.arguments?.getInt("number") ?: 1)
+                }
+                composable(
+                    "subtopics/{topicId}",
+                    arguments = listOf(navArgument("topicId") { type = NavType.StringType })
+                ) { entry ->
+                    SubtopicsScreen(vm, nav, entry.arguments?.getString("topicId") ?: "")
+                }
+                composable("jobSolution") { JobSolutionScreen(vm, nav) }
+                composable("examGrid") { ExamGridScreen(vm, nav) }
+                composable("routine") { RoutineScreen(vm, nav) }
+                composable("studySections") { StudySectionsScreen(vm, nav) }
+                composable(
+                    "studyDetail/{sectionId}",
+                    arguments = listOf(navArgument("sectionId") { type = NavType.StringType })
+                ) { entry ->
+                    StudyDetailScreen(vm, nav, entry.arguments?.getString("sectionId") ?: "")
+                }
                 composable("search") { SearchScreen(vm, nav) }
                 composable("bookmarks") { BookmarksScreen(vm, nav) }
                 composable("stats") { StatsScreen(vm, nav) }
@@ -232,7 +256,7 @@ private fun PremiumBottomNav(currentRoute: String, onSelect: (Tab) -> Unit) {
         ),
         label = "navIndicator"
     )
-    val barShape = RoundedCornerShape(30.dp)
+    val barShape = RoundedCornerShape(20.dp)
 
     Box(
         Modifier
@@ -245,8 +269,8 @@ private fun PremiumBottomNav(currentRoute: String, onSelect: (Tab) -> Unit) {
         BoxWithConstraints(
             Modifier
                 .fillMaxWidth()
-                .height(84.dp)
-                .neuSurface(30.dp, C.NeuFace, C.NeuOutline)
+                .height(80.dp)
+                .neuSurface(20.dp, C.NeuFace, C.NeuOutline)
                 .clip(barShape)
                 .padding(6.dp)
         ) {
@@ -259,8 +283,8 @@ private fun PremiumBottomNav(currentRoute: String, onSelect: (Tab) -> Unit) {
                     .width(cellWidth)
                     .fillMaxHeight()
                     .padding(horizontal = 2.dp, vertical = 2.dp)
-                    .neuSurface(24.dp, C.PurpleDeep, C.MattePrimaryEdge)
-                    .clip(RoundedCornerShape(24.dp))
+                    .neuSurface(14.dp, C.PurpleDeep, C.MattePrimaryEdge)
+                    .clip(RoundedCornerShape(14.dp))
             )
 
             Row(Modifier.fillMaxSize()) {
@@ -412,39 +436,38 @@ private fun NavIcon(
                 }
             }
             TabIcon.Library -> {
-                // Open book, echoing the ELit logo.
+                // Open book: two clear pages + spine, echoing the ELit logo.
                 val left = Path().apply {
-                    moveTo(w * 0.50f, w * 0.28f)
-                    quadraticBezierTo(w * 0.34f, w * 0.17f, w * 0.14f, w * 0.22f)
-                    lineTo(w * 0.14f, w * 0.80f)
-                    quadraticBezierTo(w * 0.34f, w * 0.75f, w * 0.50f, w * 0.85f)
+                    moveTo(w * 0.50f, w * 0.24f)
+                    lineTo(w * 0.18f, w * 0.17f)
+                    lineTo(w * 0.18f, w * 0.78f)
+                    lineTo(w * 0.50f, w * 0.85f)
                     close()
                 }
                 val right = Path().apply {
-                    moveTo(w * 0.50f, w * 0.28f)
-                    quadraticBezierTo(w * 0.66f, w * 0.17f, w * 0.86f, w * 0.22f)
-                    lineTo(w * 0.86f, w * 0.80f)
-                    quadraticBezierTo(w * 0.66f, w * 0.75f, w * 0.50f, w * 0.85f)
+                    moveTo(w * 0.50f, w * 0.24f)
+                    lineTo(w * 0.82f, w * 0.17f)
+                    lineTo(w * 0.82f, w * 0.78f)
+                    lineTo(w * 0.50f, w * 0.85f)
                     close()
                 }
                 if (filled) {
                     drawPath(left, color)
                     drawPath(right, color)
-                    // Spine + page lines knocked out.
-                    drawLine(detail, pt(0.50f, 0.30f), pt(0.50f, 0.83f),
+                    drawLine(detail, pt(0.50f, 0.26f), pt(0.50f, 0.83f),
                         strokeWidth = w * 0.055f, cap = StrokeCap.Round)
-                    drawLine(detail, pt(0.24f, 0.38f), pt(0.41f, 0.34f),
+                    drawLine(detail, pt(0.27f, 0.36f), pt(0.41f, 0.39f),
                         strokeWidth = w * 0.05f, cap = StrokeCap.Round)
-                    drawLine(detail, pt(0.24f, 0.52f), pt(0.41f, 0.48f),
+                    drawLine(detail, pt(0.27f, 0.52f), pt(0.41f, 0.55f),
                         strokeWidth = w * 0.05f, cap = StrokeCap.Round)
-                    drawLine(detail, pt(0.59f, 0.34f), pt(0.76f, 0.38f),
+                    drawLine(detail, pt(0.59f, 0.39f), pt(0.73f, 0.36f),
                         strokeWidth = w * 0.05f, cap = StrokeCap.Round)
-                    drawLine(detail, pt(0.59f, 0.48f), pt(0.76f, 0.52f),
+                    drawLine(detail, pt(0.59f, 0.55f), pt(0.73f, 0.52f),
                         strokeWidth = w * 0.05f, cap = StrokeCap.Round)
                 } else {
                     drawPath(left, color, style = stroke)
                     drawPath(right, color, style = stroke)
-                    drawLine(color, pt(0.50f, 0.28f), pt(0.50f, 0.85f),
+                    drawLine(color, pt(0.50f, 0.24f), pt(0.50f, 0.85f),
                         strokeWidth = w * 0.07f, cap = StrokeCap.Round)
                 }
             }

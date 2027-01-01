@@ -317,7 +317,7 @@ fun SectionHeader(
     }
 }
 
-/** White rounded card, soft neumorphic edge. The workhorse surface. */
+/** White premium card (16dp radius), soft neumorphic edge. */
 @Composable
 fun Panel(
     modifier: Modifier = Modifier,
@@ -330,10 +330,10 @@ fun Panel(
     val isPressed = pressed && onClick != null
     val face = if (isPressed) C.NeuFacePressed else background
     var m = modifier
-        .neuSurface(24.dp, face, C.NeuOutline, pressed = isPressed)
-        .clip(RoundedCornerShape(24.dp))
+        .neuSurface(16.dp, face, C.NeuOutline, pressed = isPressed)
+        .clip(RoundedCornerShape(16.dp))
     if (onClick != null) m = m.clickable(interactionSource = interaction, indication = null) { onClick() }
-    Box(m.padding(20.dp)) { content() }
+    Box(m.padding(18.dp)) { content() }
 }
 
 @Composable
@@ -369,10 +369,10 @@ fun PillButton(
     Box(
         modifier = modifier
             .heightIn(min = 54.dp)
-            .neuSurface(999.dp, bg, edge, pressed = pressed && enabled, enabled = enabled)
-            .clip(RoundedCornerShape(50))
+            .neuSurface(12.dp, bg, edge, pressed = pressed && enabled, enabled = enabled)
+            .clip(RoundedCornerShape(12.dp))
             .clickable(interactionSource = interaction, indication = null, enabled = enabled) { onClick() }
-            .padding(horizontal = 24.dp, vertical = 15.dp),
+            .padding(horizontal = 20.dp, vertical = 14.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(
@@ -402,9 +402,9 @@ fun Chip(text: String, selected: Boolean = false, onClick: (() -> Unit)? = null)
     }
     var m = Modifier
         .heightIn(min = 44.dp)
-        .neuSurface(999.dp, bg, if (selected) C.MattePrimaryEdge else C.NeuOutline,
+        .neuSurface(10.dp, bg, if (selected) C.MattePrimaryEdge else C.NeuOutline,
             pressed = pressed && onClick != null)
-        .clip(RoundedCornerShape(50))
+        .clip(RoundedCornerShape(10.dp))
     if (onClick != null) m = m.clickable(interactionSource = interaction, indication = null) { onClick() }
     Box(m.padding(horizontal = 18.dp, vertical = 11.dp), contentAlignment = Alignment.Center) {
         Text(
@@ -426,9 +426,9 @@ fun Chip(text: String, selected: Boolean = false, onClick: (() -> Unit)? = null)
 fun TagChip(text: String, background: Color = C.Lavender, modifier: Modifier = Modifier) {
     Box(
         modifier
-            .neuSurface(999.dp, background, C.NeuOutline)
-            .clip(RoundedCornerShape(50))
-            .padding(horizontal = 12.dp, vertical = 6.dp),
+            .neuSurface(8.dp, background, C.NeuOutline)
+            .clip(RoundedCornerShape(8.dp))
+            .padding(horizontal = 10.dp, vertical = 5.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(
@@ -627,8 +627,8 @@ fun StatCard(
     Box(
         modifier
             .heightIn(min = 76.dp)
-            .neuSurface(18.dp, background, C.NeuOutline)
-            .clip(RoundedCornerShape(18.dp))
+            .neuSurface(14.dp, background, C.NeuOutline)
+            .clip(RoundedCornerShape(14.dp))
             .padding(horizontal = 16.dp, vertical = 14.dp)
     ) {
         val fg = if (background == C.StatOrange) C.Ink else Color.White
@@ -658,9 +658,9 @@ fun SearchField(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 52.dp)
-            .neuSurface(999.dp, C.NeuFace, C.NeuOutline, pressed = true)
-            .clip(RoundedCornerShape(50))
-            .padding(horizontal = 20.dp, vertical = 15.dp),
+            .neuSurface(14.dp, C.NeuFace, C.NeuOutline, pressed = true)
+            .clip(RoundedCornerShape(14.dp))
+            .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text("⌕", color = C.Tertiary, fontFamily = ElitFont, fontSize = 17.sp, lineHeight = 20.sp, maxLines = 1)
@@ -691,8 +691,8 @@ fun NoteField(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .neuSurface(999.dp, C.NeuFace, C.NeuOutline, pressed = true)
-            .clip(RoundedCornerShape(16.dp))
+            .neuSurface(14.dp, C.NeuFace, C.NeuOutline, pressed = true)
+            .clip(RoundedCornerShape(14.dp))
             .padding(16.dp)
     ) {
         if (value.isEmpty()) {

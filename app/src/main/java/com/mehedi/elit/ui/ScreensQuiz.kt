@@ -72,6 +72,43 @@ fun QuizHubScreen(vm: AppViewModel, nav: NavController) {
             }
         }
         item {
+            SectionPanel("ট", C.MintChip, "Topic Guru · টপিক গুরু",
+                "12 subjects · subtopics, all questions and random quiz with read progress",
+                listOf("${formatCount(content.topicDefs.sumOf { it.questionCount })} questions",
+                    "${content.topicDefs.sumOf { it.subtopics.size }} subtopics",
+                    "${formatCount(content.topicMcqs.size)} new")) {
+                nav.navigate("topicGuru")
+            }
+        }
+        item {
+            SectionPanel("E", C.MintChip, "English Literature · ইংরেজি সাহিত্য",
+                "10-part BCS plan · periods, Shakespeare, Romantic five, terms, titles, previous questions",
+                listOf("10 study sections", "Daily 25", "Author cards")) {
+                nav.navigate("englit")
+            }
+        }
+        item {
+            SectionPanel("জ", C.YellowChip, "Job Solution · জব সল্যুশন",
+                "BCS, bank, private bank, primary, NTRCA and grade-wise previous-question practice",
+                listOf("Practice 20", "Exam 25 timed", "Revision sets")) {
+                nav.navigate("jobSolution")
+            }
+        }
+        item {
+            SectionPanel("প", C.Lavender, "Exam Grid · পরীক্ষা বিভাগ",
+                "Weekly model test, BCS, bank, teacher, grade and special preparation tiles",
+                listOf("Weekly model 50", "BCS 35th–51st", "Bank · NTRCA · Primary")) {
+                nav.navigate("examGrid")
+            }
+        }
+        item {
+            SectionPanel("▤", C.PinkChip, "Study Sections · পড়ার সেকশন",
+                "Vocabulary, constitution, topic counts, high-yield and last-minute reading",
+                listOf("${content.studySections.size} sections", "English + বাংলা", "Practice by subject")) {
+                nav.navigate("studySections")
+            }
+        }
+        item {
             SectionPanel("◷", C.YellowChip, "Exam Section",
                 "Timed exams only · answers and explanations after you submit",
                 listOf("BCS full exams", "Govt timed sets", "Supplement timed")) {
@@ -438,6 +475,25 @@ private fun ModePanel(
     }
 }
 
+/** Display title for a Job Solution tag (with optional -revision suffix). */
+fun jobTitle(tag: String): String {
+    val revision = tag.endsWith("-revision")
+    val base = when (tag.removeSuffix("-revision")) {
+        "bcs" -> "BCS Job Solution"
+        "bank" -> "Bank Job Solution"
+        "private-bank" -> "Private Bank Job Solution"
+        "primary" -> "Primary Job Solution"
+        "ntrca" -> "NTRCA Job Solution"
+        "grade9-13" -> "Job Solution [9th–13th grade]"
+        "grade14-20" -> "Job Solution [14th–20th grade]"
+        "bb-ad" -> "Bangladesh Bank AD"
+        "nsi-ad" -> "NSI AD"
+        "petrobangla" -> "Petrobangla"
+        else -> "Other Job Solution"
+    }
+    return if (revision) "$base — Revision" else base
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun QuizSessionScreen(vm: AppViewModel, nav: NavController, mode: String, topicId: String) {
@@ -458,7 +514,8 @@ fun QuizSessionScreen(vm: AppViewModel, nav: NavController, mode: String, topicI
     val startedAt = remember(mode, topicId, round) { System.currentTimeMillis() }
     var recorded by remember(mode, topicId, round) { mutableStateOf(false) }
     val isExam = mode == "exam" || mode == "govtExam" || mode == "bcsFull" ||
-        mode == "bcsSubjectTest" || mode == "bcsMixed"
+        mode == "bcsSubjectTest" || mode == "bcsMixed" || mode == "jobExam25" ||
+        mode == "weeklyModel50" || mode == "suppExam" || mode == "englitExam"
     val examSeconds = when (mode) {
         "bcsFull" -> (content.bcsExam(topicId.toIntOrNull() ?: 0)?.minutes ?: 120) * 60
         "bcsMixed" -> 30 * 60
@@ -499,6 +556,25 @@ fun QuizSessionScreen(vm: AppViewModel, nav: NavController, mode: String, topicI
         "bcsSubjectTest" -> (content.bcsSubject(topicId)?.title ?: "Subject") + " test"
         "bcsSimilar" -> (content.bcsSubject(topicId)?.title ?: "Subject") + " similar practice"
         "bcsMixed" -> "BCS mixed model test"
+        "suppPractice" -> "Supplement GK practice"
+        "suppExam" -> "Supplement GK timed exam"
+        "suppAll" -> "Supplement GK — all questions"
+        "topicAll" -> (content.topicDef(topicId)?.title ?: "Topic") + " — all questions"
+        "topicRandom20" -> (content.topicDef(topicId)?.title ?: "Topic") + " random quiz"
+        "subtopic" -> {
+            val subjectId = topicId.substringBefore("__")
+            val idx = topicId.substringAfter("__", "").toIntOrNull() ?: -1
+            content.topicDef(subjectId)?.subtopics?.getOrNull(idx)?.name ?: "Subtopic practice"
+        }
+        "jobPractice20" -> jobTitle(topicId) + " practice"
+        "jobExam25" -> jobTitle(topicId) + " timed exam"
+        "studyPractice" -> (content.topicDef(topicId)?.title ?: "Subject") + " study practice"
+        "weeklyModel50" -> "Weekly model test · 50"
+        "englitDaily" -> "English Literature · daily 25"
+        "englitPractice" -> "English Literature section $topicId practice"
+        "englitExam" -> "English Literature timed exam"
+        "favourite" -> "Favourite questions"
+        "wrong" -> "Wrong questions"
         else -> "Practice"
     }
 
@@ -553,13 +629,16 @@ fun QuizSessionScreen(vm: AppViewModel, nav: NavController, mode: String, topicI
         if (questions.isEmpty()) {
             EmptyState(
                 when (mode) {
-                    "revision" -> "No wrong answers to revise"
+                    "revision", "wrong" -> "No wrong answers to revise"
+                    "favourite" -> "No favourite questions yet"
                     "author" -> "No linked MCQs yet"
                     else -> "No questions here"
                 },
                 when (mode) {
-                    "revision" ->
+                    "revision", "wrong" ->
                         "Answer some questions first — anything you get wrong will collect here for retry."
+                    "favourite" ->
+                        "Tap the bookmark on any question and it will collect here for practice."
                     "author" ->
                         "No questions are linked to this author yet. Topic practice covers this period."
                     else -> "This set has no questions in the bundled content."

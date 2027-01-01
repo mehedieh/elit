@@ -78,7 +78,9 @@ data class Mcq(
     val exams: List<String> = emptyList(),
     /** Frequency tier: "Repeated ★", "Important" or "High-yield". */
     val tier: String = "",
-    val explanationBn: String = ""
+    val explanationBn: String = "",
+    /** Topic Guru subtopic (new questions; existing via classification). */
+    val subtopic: String = ""
 ) {
     fun isCorrect(selected: Int): Boolean = selected == answer
 }
@@ -130,6 +132,28 @@ data class FactItem(val text: String, val page: Int, val status: String)
 
 data class PageText(val page: Int, val text: String)
 
+/** One Topic Guru subtopic with real question counts. */
+data class SubtopicDef(
+    val name: String, val count: Int, val newCount: Int, val existingCount: Int
+)
+
+/** One of the 12 Topic Guru subjects. Counts cover existing + new questions. */
+data class TopicDef(
+    val id: String, val title: String, val titleBn: String,
+    val questionCount: Int, val newCount: Int, val existingCount: Int,
+    val studyCount: Int, val subtopics: List<SubtopicDef>
+)
+
+/** Classification of an existing question into a Topic Guru topic/subtopic. */
+data class TopicClass(val topicId: String, val subtopic: String)
+
+/** One study/reading section (vocabulary, constitution, high-yield maps...). */
+data class StudySection(
+    val id: String, val title: String, val titleBn: String,
+    val subject: String, val topicId: String, val group: String,
+    val body: String, val bodyBn: String
+)
+
 data class Content(
     val title: String,
     val author: String,
@@ -148,8 +172,64 @@ data class Content(
     val govtExams: List<GovtExam> = emptyList(),
     val bcsExams: List<BcsExam> = emptyList(),
     val bcsSubjects: List<BcsSubject> = emptyList(),
-    val bcsMcqs: List<Mcq> = emptyList()
+    val bcsMcqs: List<Mcq> = emptyList(),
+    val topicMcqs: List<Mcq> = emptyList(),
+    val studySections: List<StudySection> = emptyList(),
+    val topicDefs: List<TopicDef> = emptyList(),
+    val classification: Map<String, TopicClass> = emptyMap()
 ) {
+    /** Every question in the app exactly once (existing + Topic Guru new). */
+    val allMcqs: List<Mcq> by lazy { mcqs + bcsMcqs + topicMcqs }
+
+    fun topicDef(id: String): TopicDef? = topicDefs.firstOrNull { it.id == id }
+
+    /**
+     * All questions for one Topic Guru subject: new topic questions plus
+     * existing questions classified into it (subtopic filled from the
+     * classification map). No double counting: each question sits in
+     * exactly one topic.
+     */
+    fun topicPool(topicId: String): List<Mcq> =
+        topicMcqs.filter { it.topicId == topicId } +
+            (mcqs + bcsMcqs).mapNotNull { q ->
+                val c = classification[q.id]
+                if (c != null && c.topicId == topicId) q.copy(subtopic = c.subtopic) else null
+            }
+
+    fun subtopicPool(topicId: String, subtopic: String): List<Mcq> =
+        topicPool(topicId).filter { it.subtopic == subtopic }
+
+    /**
+     * Job Solution pool for a job tag (bcs, bank, private-bank, primary,
+     * ntrca, grade9-13, grade14-20, other, bb-ad, nsi-ad, petrobangla).
+     * Revision pools keep Repeated/High-yield items (plus Supplement GK
+     * for BCS revision).
+     */
+    fun jobPool(job: String, revision: Boolean = false): List<Mcq> {
+        val base = when (job) {
+            "bcs" -> topicMcqs.filter { "bcs" in it.exams } +
+                mcqs.filter { "bcs" in it.exams } +
+                bcsMcqs.filter { q -> q.exams.any { it.matches(Regex("bcs\\d+")) } }
+            "bank" -> topicMcqs.filter { "bank" in it.exams } +
+                mcqs.filter { "bank" in it.exams }
+            "other" -> topicMcqs.filter { "other" in it.exams } +
+                mcqs.filter { "other-govt" in it.exams }
+            "bb-ad", "nsi-ad", "petrobangla" -> mcqs.filter { job in it.exams } +
+                topicMcqs.filter { job in it.exams }
+            else -> topicMcqs.filter { job in it.exams }
+        }.distinctBy { it.id }
+        if (!revision) return base
+        val rev = base.filter {
+            it.tier == "Repeated ★" || it.tier == "High-yield" ||
+                (job == "bcs" && "supplement-gk" in it.exams)
+        }
+        // BCS revision also draws the Supplement GK bank.
+        val withSupp = if (job == "bcs")
+            (rev + bcsMcqs.filter { "supplement-gk" in it.exams }).distinctBy { it.id }
+        else rev
+        return withSupp.ifEmpty { base }
+    }
+
     fun topic(id: String): Topic? = topics.firstOrNull { it.id == id }
     fun mcqsForTopic(id: String): List<Mcq> =
         mcqs.filter { it.topicId == id || id in it.topicIds }
@@ -430,7 +510,8 @@ object ContentParser {
                     topicIds = strings(o.optJSONArray("topicIds")),
                     exams = strings(o.optJSONArray("exams")),
                     tier = clean(o, "tier"),
-                    explanationBn = clean(o, "explanationBn")
+                    explanationBn = clean(o, "explanationBn"),
+                    subtopic = clean(o, "subtopic")
                 )
             )
         }
@@ -489,6 +570,63 @@ object ContentParser {
             ))
         }
         return Triple(exams, subjects, parseMcqs(root.optJSONArray("questions")))
+    }
+
+    /** Parses assets/topic.json into (topicDefs, classification). Tolerant. */
+    fun parseTopic(json: String): Pair<List<TopicDef>, Map<String, TopicClass>> {
+        val root = JSONObject(json)
+        val defs = ArrayList<TopicDef>()
+        val dArr = root.optJSONArray("topicDefs")
+        if (dArr != null) for (i in 0 until dArr.length()) {
+            val o = dArr.optJSONObject(i) ?: continue
+            val subs = ArrayList<SubtopicDef>()
+            val sArr = o.optJSONArray("subtopics")
+            if (sArr != null) for (j in 0 until sArr.length()) {
+                val so = sArr.optJSONObject(j) ?: continue
+                subs.add(SubtopicDef(clean(so, "name"), so.optInt("count"),
+                    so.optInt("newCount"), so.optInt("existingCount")))
+            }
+            defs.add(TopicDef(
+                id = clean(o, "id"), title = clean(o, "title"),
+                titleBn = clean(o, "titleBn"),
+                questionCount = o.optInt("questionCount"),
+                newCount = o.optInt("newCount"),
+                existingCount = o.optInt("existingCount"),
+                studyCount = o.optInt("studyCount"), subtopics = subs
+            ))
+        }
+        val classification = HashMap<String, TopicClass>()
+        val cObj = root.optJSONObject("classification")
+        if (cObj != null) {
+            val keys = cObj.keys()
+            while (keys.hasNext()) {
+                val id = keys.next()
+                val arr = cObj.optJSONArray(id) ?: continue
+                if (arr.length() >= 2) classification[id] =
+                    TopicClass(arr.optString(0), arr.optString(1))
+            }
+        }
+        return defs to classification
+    }
+
+    /** Parses a topicqN.json part ({"questions":[...]}). Tolerant. */
+    fun parseTopicQuestions(json: String): List<Mcq> =
+        parseMcqs(JSONObject(json).optJSONArray("questions"))
+
+    /** Parses a studyN.json part ({"studySections":[...]}). Tolerant. */
+    fun parseStudySections(json: String): List<StudySection> {
+        val arr = JSONObject(json).optJSONArray("studySections") ?: return emptyList()
+        val out = ArrayList<StudySection>(arr.length())
+        for (i in 0 until arr.length()) {
+            val o = arr.optJSONObject(i) ?: continue
+            out.add(StudySection(
+                id = clean(o, "id"), title = clean(o, "title"),
+                titleBn = clean(o, "titleBn"), subject = clean(o, "subject"),
+                topicId = clean(o, "topicId"), group = clean(o, "group"),
+                body = clean(o, "body"), bodyBn = clean(o, "bodyBn")
+            ))
+        }
+        return out
     }
 
     private fun parseFlashcards(arr: JSONArray?): List<Flashcard> {

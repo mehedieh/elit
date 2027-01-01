@@ -126,9 +126,53 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 System.currentTimeMillis() / 86_400_000L,
                 20
             )
-            "revision" -> {
+            "revision", "wrong" -> {
                 val wrong = wrongQuestionIds()
-                (all + content.value.bcsMcqs).filter { it.id in wrong }.shuffled()
+                content.value.allMcqs.filter { it.id in wrong }.shuffled()
+            }
+            // Topic Guru: topicId carries the 12-topic subject id.
+            "topicAll" -> content.value.topicPool(topicId)
+            "topicRandom20" -> content.value.topicPool(topicId).shuffled().take(20)
+            // Subtopic: topicId = "<subjectId>__<subtopicIndex>".
+            "subtopic" -> {
+                val subjectId = topicId.substringBefore("__")
+                val idx = topicId.substringAfter("__", "").toIntOrNull() ?: -1
+                val sub = content.value.topicDef(subjectId)?.subtopics?.getOrNull(idx)?.name
+                if (sub == null) emptyList()
+                else content.value.subtopicPool(subjectId, sub).shuffled()
+            }
+            // Job Solution: topicId = job tag, "-revision" suffix = revision pool.
+            "jobPractice20" -> content.value.jobPool(
+                topicId.removeSuffix("-revision"), topicId.endsWith("-revision")
+            ).shuffled().take(20)
+            "jobExam25" -> content.value.jobPool(
+                topicId.removeSuffix("-revision"), topicId.endsWith("-revision")
+            ).shuffled().take(25)
+            // Study practice by subject (topicId = subject id).
+            "studyPractice" -> content.value.topicPool(topicId).shuffled().take(20)
+            // Weekly model test: same 50 for everyone in the same week.
+            "weeklyModel50" -> QuizLogic.dailyQuestions(
+                content.value.allMcqs,
+                System.currentTimeMillis() / (7L * 86_400_000L),
+                50
+            )
+            // English Literature 10-part plan: topicId = section number or "all".
+            "englitDaily" -> QuizLogic.dailyQuestions(
+                content.value.topicPool("english-literature"),
+                System.currentTimeMillis() / 86_400_000L, 25
+            )
+            "englitPractice", "englitExam" -> {
+                val n = topicId.toIntOrNull()
+                val pool = content.value.topicPool("english-literature")
+                val sectionPool = if (n == null) pool else pool.filter {
+                    it.subtopic.startsWith("EngLit $n ·")
+                }
+                sectionPool.shuffled().take(if (mode == "englitExam") 25 else 20)
+            }
+            "favourite" -> {
+                val fav = bookmarks.value
+                    .filter { it.type == "mcq" }.map { it.refId }.toSet()
+                content.value.allMcqs.filter { it.id in fav }.shuffled()
             }
             else -> all.shuffled().take(20) // practice batch
         }
