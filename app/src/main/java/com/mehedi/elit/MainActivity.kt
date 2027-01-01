@@ -13,13 +13,11 @@ import com.mehedi.elit.ui.ElitTheme
 /**
  * ELit is light-only, whatever the system theme is.
  *
- * The black rendering on a dark-mode phone was Android/Nothing OS
- * "Force dark": with a light theme and no dark variant, the OS
- * algorithmically inverts the UI. Defences, in order:
+ * Force-dark must never algorithmically alter the pinned light palette.
+ * Defences, in order:
  *  1. `android:forceDarkAllowed=false` in values + values-night themes.
  *  2. `decorView.isForceDarkAllowed = false` here (per-view opt-out).
- *  3. Light system-bar styles pinned explicitly (the no-arg
- *     enableEdgeToEdge() follows the system dark setting for bar icons).
+ *  3. Light system-bar styles pinned explicitly (dark icons).
  *  4. Compose side: ElitTheme always uses a lightColorScheme.
  */
 class MainActivity : ComponentActivity() {
@@ -36,7 +34,7 @@ class MainActivity : ComponentActivity() {
         )
         window.decorView.isForceDarkAllowed = false
         // Light canvas behind Compose too (splash / overscroll / transitions).
-        window.setBackgroundDrawable(ColorDrawable(AndroidColor.rgb(0xF3, 0xF3, 0xF5)))
+        window.setBackgroundDrawable(ColorDrawable(AndroidColor.rgb(0xF7, 0xF8, 0xF6)))
         setContent {
             ElitTheme {
                 ElitApp()

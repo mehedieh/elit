@@ -9,6 +9,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -32,22 +33,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -118,6 +120,27 @@ fun ElitApp(vm: AppViewModel = viewModel()) {
                         entry.arguments?.getString("topicId") ?: "all"
                     )
                 }
+                composable("govtExams") { GovtExamsScreen(vm, nav) }
+                composable("bcs") { BcsHomeScreen(vm, nav) }
+                composable("supplementGk") { SupplementGkScreen(vm, nav) }
+                composable(
+                    "bcsExam/{number}",
+                    arguments = listOf(navArgument("number") { type = NavType.IntType })
+                ) { entry ->
+                    BcsExamScreen(vm, nav, entry.arguments?.getInt("number") ?: 35)
+                }
+                composable(
+                    "bcsSubject/{subjectId}",
+                    arguments = listOf(navArgument("subjectId") { type = NavType.StringType })
+                ) { entry ->
+                    BcsSubjectScreen(vm, nav, entry.arguments?.getString("subjectId") ?: "")
+                }
+                composable(
+                    "govtExam/{examId}",
+                    arguments = listOf(navArgument("examId") { type = NavType.StringType })
+                ) { entry ->
+                    GovtExamDetailScreen(vm, nav, entry.arguments?.getString("examId") ?: "")
+                }
                 composable("flashcards") { FlashcardsScreen(vm, nav) }
                 composable("timeline") { TimelineScreen(vm, nav) }
                 composable("facts") { FactsScreen(vm, nav) }
@@ -155,10 +178,12 @@ fun ElitApp(vm: AppViewModel = viewModel()) {
 }
 
 /**
- * Premium floating navigation: an ivory bar lifted off the canvas by a soft,
- * tinted, layered shadow, with a hairline border and a whisper of top light.
- * A lavender pill glides between tabs on a spring; icons are custom
- * thin-stroke drawings (no glyphs), labels stay visible but quiet.
+ * Premium floating navigation dock: white neumorphic bar, deep-green
+ * solid selected pill that glides between tabs, filled premium icons
+ * with an amber accent dot when selected, refined stroke icons and
+ * muted labels otherwise. Every tab target is the full cell
+ * (>= 48dp tall, full fifth of the bar wide); labels are single-line
+ * with font-scale capping so they never clip or overlap.
  */
 @Composable
 private fun PremiumBottomNav(currentRoute: String, onSelect: (Tab) -> Unit) {
@@ -171,76 +196,61 @@ private fun PremiumBottomNav(currentRoute: String, onSelect: (Tab) -> Unit) {
         ),
         label = "navIndicator"
     )
-    val barShape = RoundedCornerShape(36.dp)
+    val barShape = RoundedCornerShape(30.dp)
 
     Box(
         Modifier
             .fillMaxWidth()
             .background(C.Bg)
             .navigationBarsPadding()
-            .padding(horizontal = 18.dp)
-            .padding(top = 8.dp, bottom = 16.dp)
+            .padding(horizontal = 16.dp)
+            .padding(top = 10.dp, bottom = 14.dp)
     ) {
         BoxWithConstraints(
             Modifier
                 .fillMaxWidth()
-                .height(74.dp)
-                // Layered, tinted shadow: wide ambient + tighter contact shadow.
-                .shadow(
-                    elevation = 22.dp, shape = barShape,
-                    ambientColor = Color(0xFF6E639E).copy(alpha = 0.20f),
-                    spotColor = Color(0xFF6E639E).copy(alpha = 0.16f)
-                )
-                .shadow(
-                    elevation = 6.dp, shape = barShape,
-                    ambientColor = Color(0xFF3A3650).copy(alpha = 0.10f),
-                    spotColor = Color(0xFF3A3650).copy(alpha = 0.08f)
-                )
+                .height(84.dp)
+                .neuSurface(30.dp, C.NeuFace, C.NeuOutline)
                 .clip(barShape)
-                .background(
-                    Brush.verticalGradient(
-                        listOf(Color(0xFFFFFFFF), Color(0xFFFBFAFD))
-                    )
-                )
-                .border(1.dp, Color(0xFFECE9F6), barShape)
-                .padding(7.dp)
+                .padding(6.dp)
         ) {
             val cellWidth = maxWidth / TABS.size
 
-            // Gliding selected pill.
+            // Gliding deep-green selected pill.
             Box(
                 Modifier
                     .offset(x = cellWidth * animatedIndex)
                     .width(cellWidth)
                     .fillMaxHeight()
-                    .padding(horizontal = 2.dp, vertical = 4.dp)
-                    .clip(RoundedCornerShape(19.dp))
-                    .background(
-                        Brush.verticalGradient(
-                            listOf(C.LavenderSoft, Color(0xFFE7E1FC))
-                        )
-                    )
-                    .border(1.dp, Color(0xFFDDD4FA), RoundedCornerShape(19.dp))
+                    .padding(horizontal = 2.dp, vertical = 2.dp)
+                    .neuSurface(24.dp, C.PurpleDeep, C.MattePrimaryEdge)
+                    .clip(RoundedCornerShape(24.dp))
             )
 
             Row(Modifier.fillMaxSize()) {
                 TABS.forEach { tab ->
                     val selected = currentRoute == tab.route
+                    val interaction = remember { MutableInteractionSource() }
+                    val pressed by interaction.collectIsPressedAsState()
                     val iconColor by animateColorAsState(
-                        targetValue = if (selected) Color(0xFF6C5BD8) else Color(0xFFA3A3AC),
+                        targetValue = if (selected) Color.White else C.Secondary,
                         label = "navIconColor"
                     )
                     val labelColor by animateColorAsState(
-                        targetValue = if (selected) C.Ink else Color(0xFFA3A3AC),
+                        targetValue = if (selected) Color.White else C.Secondary,
                         label = "navLabelColor"
                     )
-                    val iconScale by animateFloatAsState(
-                        targetValue = if (selected) 1.08f else 1f,
+                    val contentScale by animateFloatAsState(
+                        targetValue = when {
+                            pressed -> 0.93f
+                            selected -> 1.04f
+                            else -> 1f
+                        },
                         animationSpec = spring(
                             dampingRatio = Spring.DampingRatioMediumBouncy,
                             stiffness = Spring.StiffnessMedium
                         ),
-                        label = "navIconScale"
+                        label = "navContentScale"
                     )
                     Column(
                         modifier = Modifier
@@ -252,29 +262,44 @@ private fun PremiumBottomNav(currentRoute: String, onSelect: (Tab) -> Unit) {
                                 this.selected = selected
                             }
                             .clickable(
-                                interactionSource = remember { MutableInteractionSource() },
+                                interactionSource = interaction,
                                 indication = null
                             ) { if (!selected) onSelect(tab) }
-                            .padding(top = 10.dp, bottom = 6.dp),
+                            .padding(horizontal = 2.dp, top = 9.dp, bottom = 7.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        NavIcon(
-                            icon = tab.icon,
-                            color = iconColor,
-                            modifier = Modifier
-                                .size(25.dp)
-                                .scale(iconScale)
-                        )
+                        Box(
+                            Modifier.scale(contentScale),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            NavIcon(
+                                icon = tab.icon,
+                                color = iconColor,
+                                filled = selected,
+                                modifier = Modifier.size(27.dp)
+                            )
+                        }
+                        // Cap font scaling: at a large system font scale
+                        // "Revision"/"Settings" would overflow their fifth
+                        // of the bar. Ellipsis is the last-resort guard;
+                        // the label stays centred on one line.
+                        val labelScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
                         Text(
                             tab.label,
                             color = labelColor,
                             fontFamily = ElitFont,
-                            fontSize = 10.5.sp,
-                            lineHeight = 13.sp,
-                            letterSpacing = 0.2.sp,
+                            fontSize = (11f / labelScale).sp,
+                            lineHeight = (14f / labelScale).sp,
+                            letterSpacing = (0.3f / labelScale).sp,
                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                             maxLines = 1,
-                            modifier = Modifier.padding(top = 3.dp)
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .scale(contentScale)
+                                .padding(top = 4.dp)
                         )
                     }
                 }
@@ -283,104 +308,205 @@ private fun PremiumBottomNav(currentRoute: String, onSelect: (Tab) -> Unit) {
     }
 }
 
-/** Clean thin-stroke tab icons, one consistent weight, rounded caps and joins. */
+/**
+ * Premium tab icons, one consistent geometry and stroke weight.
+ * Unselected: refined rounded stroke in muted ink. Selected: solid
+ * filled silhouette in white on the deep-green pill, fine detail
+ * knocked out in deep green, plus a small amber accent dot.
+ */
 @Composable
-private fun NavIcon(icon: TabIcon, color: Color, modifier: Modifier = Modifier) {
+private fun NavIcon(
+    icon: TabIcon,
+    color: Color,
+    filled: Boolean,
+    modifier: Modifier = Modifier
+) {
     Canvas(modifier) {
         val w = size.minDimension
         val stroke = Stroke(
-            width = w * 0.078f,
+            width = w * 0.085f,
             cap = StrokeCap.Round,
             join = StrokeJoin.Round
         )
+        val detail = C.PurpleDeep
         fun pt(x: Float, y: Float) = Offset(w * x, w * y)
         when (icon) {
             TabIcon.Home -> {
-                val p = Path().apply {
-                    moveTo(w * 0.16f, w * 0.47f)
-                    lineTo(w * 0.50f, w * 0.18f)
-                    lineTo(w * 0.84f, w * 0.47f)
-                    moveTo(w * 0.26f, w * 0.40f)
-                    lineTo(w * 0.26f, w * 0.82f)
-                    lineTo(w * 0.74f, w * 0.82f)
-                    lineTo(w * 0.74f, w * 0.40f)
+                if (filled) {
+                    val body = Path().apply {
+                        moveTo(w * 0.50f, w * 0.10f)
+                        lineTo(w * 0.88f, w * 0.42f)
+                        lineTo(w * 0.80f, w * 0.42f)
+                        lineTo(w * 0.80f, w * 0.86f)
+                        quadraticBezierTo(w * 0.80f, w * 0.90f, w * 0.76f, w * 0.90f)
+                        lineTo(w * 0.24f, w * 0.90f)
+                        quadraticBezierTo(w * 0.20f, w * 0.90f, w * 0.20f, w * 0.86f)
+                        lineTo(w * 0.20f, w * 0.42f)
+                        lineTo(w * 0.12f, w * 0.42f)
+                        close()
+                    }
+                    drawPath(body, color)
+                    // Arched door knocked out of the silhouette.
+                    val door = Path().apply {
+                        moveTo(w * 0.42f, w * 0.90f)
+                        lineTo(w * 0.42f, w * 0.66f)
+                        quadraticBezierTo(w * 0.50f, w * 0.57f, w * 0.58f, w * 0.66f)
+                        lineTo(w * 0.58f, w * 0.90f)
+                        close()
+                    }
+                    drawPath(door, detail)
+                } else {
+                    val p = Path().apply {
+                        moveTo(w * 0.14f, w * 0.46f)
+                        lineTo(w * 0.50f, w * 0.16f)
+                        lineTo(w * 0.86f, w * 0.46f)
+                        moveTo(w * 0.24f, w * 0.39f)
+                        lineTo(w * 0.24f, w * 0.84f)
+                        lineTo(w * 0.76f, w * 0.84f)
+                        lineTo(w * 0.76f, w * 0.39f)
+                    }
+                    drawPath(p, color, style = stroke)
+                    val door = Path().apply {
+                        moveTo(w * 0.42f, w * 0.84f)
+                        lineTo(w * 0.42f, w * 0.64f)
+                        quadraticBezierTo(w * 0.50f, w * 0.56f, w * 0.58f, w * 0.64f)
+                        lineTo(w * 0.58f, w * 0.84f)
+                    }
+                    drawPath(door, color, style = stroke)
                 }
-                drawPath(p, color, style = stroke)
-                // Door
-                val door = Path().apply {
-                    moveTo(w * 0.43f, w * 0.82f)
-                    lineTo(w * 0.43f, w * 0.62f)
-                    quadraticBezierTo(w * 0.50f, w * 0.55f, w * 0.57f, w * 0.62f)
-                    lineTo(w * 0.57f, w * 0.82f)
-                }
-                drawPath(door, color, style = stroke)
             }
             TabIcon.Library -> {
                 // Open book, echoing the ELit logo.
                 val left = Path().apply {
-                    moveTo(w * 0.50f, w * 0.30f)
-                    quadraticBezierTo(w * 0.34f, w * 0.19f, w * 0.16f, w * 0.24f)
-                    lineTo(w * 0.16f, w * 0.78f)
-                    quadraticBezierTo(w * 0.34f, w * 0.73f, w * 0.50f, w * 0.83f)
+                    moveTo(w * 0.50f, w * 0.28f)
+                    quadraticBezierTo(w * 0.34f, w * 0.17f, w * 0.14f, w * 0.22f)
+                    lineTo(w * 0.14f, w * 0.80f)
+                    quadraticBezierTo(w * 0.34f, w * 0.75f, w * 0.50f, w * 0.85f)
                     close()
                 }
                 val right = Path().apply {
-                    moveTo(w * 0.50f, w * 0.30f)
-                    quadraticBezierTo(w * 0.66f, w * 0.19f, w * 0.84f, w * 0.24f)
-                    lineTo(w * 0.84f, w * 0.78f)
-                    quadraticBezierTo(w * 0.66f, w * 0.73f, w * 0.50f, w * 0.83f)
+                    moveTo(w * 0.50f, w * 0.28f)
+                    quadraticBezierTo(w * 0.66f, w * 0.17f, w * 0.86f, w * 0.22f)
+                    lineTo(w * 0.86f, w * 0.80f)
+                    quadraticBezierTo(w * 0.66f, w * 0.75f, w * 0.50f, w * 0.85f)
                     close()
                 }
-                drawPath(left, color, style = stroke)
-                drawPath(right, color, style = stroke)
+                if (filled) {
+                    drawPath(left, color)
+                    drawPath(right, color)
+                    // Spine + page lines knocked out.
+                    drawLine(detail, pt(0.50f, 0.30f), pt(0.50f, 0.83f),
+                        strokeWidth = w * 0.055f, cap = StrokeCap.Round)
+                    drawLine(detail, pt(0.24f, 0.38f), pt(0.41f, 0.34f),
+                        strokeWidth = w * 0.05f, cap = StrokeCap.Round)
+                    drawLine(detail, pt(0.24f, 0.52f), pt(0.41f, 0.48f),
+                        strokeWidth = w * 0.05f, cap = StrokeCap.Round)
+                    drawLine(detail, pt(0.59f, 0.34f), pt(0.76f, 0.38f),
+                        strokeWidth = w * 0.05f, cap = StrokeCap.Round)
+                    drawLine(detail, pt(0.59f, 0.48f), pt(0.76f, 0.52f),
+                        strokeWidth = w * 0.05f, cap = StrokeCap.Round)
+                } else {
+                    drawPath(left, color, style = stroke)
+                    drawPath(right, color, style = stroke)
+                    drawLine(color, pt(0.50f, 0.28f), pt(0.50f, 0.85f),
+                        strokeWidth = w * 0.07f, cap = StrokeCap.Round)
+                }
             }
             TabIcon.Quiz -> {
-                // Rounded card with a check.
-                drawRoundRect(
-                    color = color,
-                    topLeft = pt(0.18f, 0.16f),
-                    size = Size(w * 0.64f, w * 0.68f),
-                    cornerRadius = CornerRadius(w * 0.16f, w * 0.16f),
-                    style = stroke
-                )
-                val check = Path().apply {
-                    moveTo(w * 0.36f, w * 0.52f)
-                    lineTo(w * 0.47f, w * 0.63f)
-                    lineTo(w * 0.66f, w * 0.38f)
+                // Rounded answer card with a bold check.
+                if (filled) {
+                    drawRoundRect(
+                        color = color,
+                        topLeft = pt(0.15f, 0.13f),
+                        size = Size(w * 0.70f, w * 0.74f),
+                        cornerRadius = CornerRadius(w * 0.18f, w * 0.18f)
+                    )
+                    val check = Path().apply {
+                        moveTo(w * 0.34f, w * 0.52f)
+                        lineTo(w * 0.46f, w * 0.65f)
+                        lineTo(w * 0.68f, w * 0.36f)
+                    }
+                    drawPath(check, detail, style = Stroke(
+                        width = w * 0.11f, cap = StrokeCap.Round, join = StrokeJoin.Round
+                    ))
+                } else {
+                    drawRoundRect(
+                        color = color,
+                        topLeft = pt(0.17f, 0.15f),
+                        size = Size(w * 0.66f, w * 0.70f),
+                        cornerRadius = CornerRadius(w * 0.17f, w * 0.17f),
+                        style = stroke
+                    )
+                    val check = Path().apply {
+                        moveTo(w * 0.35f, w * 0.52f)
+                        lineTo(w * 0.46f, w * 0.63f)
+                        lineTo(w * 0.66f, w * 0.37f)
+                    }
+                    drawPath(check, color, style = stroke)
                 }
-                drawPath(check, color, style = stroke)
             }
             TabIcon.Revision -> {
-                // Circular return arrow.
+                // Circular return arrow with a solid arrowhead.
+                val arcStroke = Stroke(
+                    width = w * if (filled) 0.115f else 0.085f,
+                    cap = StrokeCap.Round, join = StrokeJoin.Round
+                )
                 drawArc(
                     color = color,
-                    startAngle = 40f,
-                    sweepAngle = 300f,
+                    startAngle = 35f,
+                    sweepAngle = 305f,
                     useCenter = false,
-                    topLeft = pt(0.20f, 0.20f),
-                    size = Size(w * 0.60f, w * 0.60f),
-                    style = stroke
+                    topLeft = pt(0.19f, 0.19f),
+                    size = Size(w * 0.62f, w * 0.62f),
+                    style = arcStroke
                 )
-                val head = Path().apply {
-                    moveTo(w * 0.80f, w * 0.20f)
-                    lineTo(w * 0.80f, w * 0.40f)
-                    lineTo(w * 0.60f, w * 0.40f)
+                if (filled) {
+                    val head = Path().apply {
+                        moveTo(w * 0.86f, w * 0.12f)
+                        lineTo(w * 0.86f, w * 0.42f)
+                        lineTo(w * 0.58f, w * 0.42f)
+                        close()
+                    }
+                    drawPath(head, color)
+                } else {
+                    val head = Path().apply {
+                        moveTo(w * 0.81f, w * 0.16f)
+                        lineTo(w * 0.81f, w * 0.40f)
+                        lineTo(w * 0.57f, w * 0.40f)
+                    }
+                    drawPath(head, color, style = stroke)
                 }
-                drawPath(head, color, style = stroke)
             }
             TabIcon.Settings -> {
-                // Refined sliders.
-                val rows = listOf(0.32f to 0.64f, 0.52f to 0.36f, 0.72f to 0.58f)
+                // Refined sliders with solid knobs.
+                val rows = listOf(0.30f to 0.65f, 0.50f to 0.35f, 0.70f to 0.58f)
                 rows.forEach { (y, knobX) ->
-                    drawLine(color, pt(0.18f, y), pt(0.82f, y), strokeWidth = w * 0.078f, cap = StrokeCap.Round)
-                    drawCircle(
-                        color = color,
-                        radius = w * 0.085f,
-                        center = pt(knobX, y),
-                        style = Stroke(width = w * 0.078f)
-                    )
+                    drawLine(color, pt(0.16f, y), pt(0.84f, y),
+                        strokeWidth = w * if (filled) 0.10f else 0.085f,
+                        cap = StrokeCap.Round)
+                    if (filled) {
+                        drawCircle(color = color, radius = w * 0.115f, center = pt(knobX, y))
+                        drawCircle(color = detail, radius = w * 0.045f, center = pt(knobX, y))
+                    } else {
+                        drawCircle(
+                            color = C.NeuFace, radius = w * 0.10f, center = pt(knobX, y)
+                        )
+                        drawCircle(
+                            color = color, radius = w * 0.10f, center = pt(knobX, y),
+                            style = Stroke(width = w * 0.085f)
+                        )
+                        drawCircle(color = color, radius = w * 0.032f, center = pt(knobX, y))
+                    }
                 }
             }
+        }
+        // Amber accent dot on the selected (filled) icon.
+        if (filled) {
+            drawCircle(color = C.Amber, radius = w * 0.075f, center = pt(0.88f, 0.10f))
+            drawCircle(
+                color = detail, radius = w * 0.075f, center = pt(0.88f, 0.10f),
+                style = Stroke(width = w * 0.035f)
+            )
         }
     }
 }

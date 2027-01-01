@@ -16,6 +16,8 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,6 +26,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -48,13 +51,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
@@ -131,7 +135,7 @@ fun ReaderScreen(vm: AppViewModel, nav: NavController) {
             .fillMaxSize()
             .background(C.Bg)
             .padding(horizontal = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
             Spacer(Modifier.height(12.dp))
@@ -141,18 +145,21 @@ fun ReaderScreen(vm: AppViewModel, nav: NavController) {
             Panel(Modifier.fillMaxWidth(), background = C.LavenderSoft) {
                 Column {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconCircle("▤", Color.White, 48)
+                        IconCircle("▤", C.Panel2, 48)
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text(
                                 "ELit reading pages", color = C.Text,
-                                fontFamily = ElitFont, fontSize = 18.sp, fontWeight = FontWeight.Bold
+                                fontFamily = ElitFont, fontSize = 18.sp, lineHeight = 25.sp,
+                                fontWeight = FontWeight.Bold
                             )
                             Text(
                                 "${content.pages.size} pages · searchable text included",
-                                color = C.Secondary, fontFamily = ElitFont, fontSize = 13.sp
+                                color = C.Secondary, fontFamily = ElitFont,
+                                fontSize = 13.sp, lineHeight = 18.sp
                             )
                         }
+                        Spacer(Modifier.width(10.dp))
                         TagChip("Offline", C.MintChip)
                     }
                     Spacer(Modifier.height(14.dp))
@@ -163,14 +170,15 @@ fun ReaderScreen(vm: AppViewModel, nav: NavController) {
                     Spacer(Modifier.height(8.dp))
                     Text(
                         "Last read: page ${prefs.lastSourcePage}",
-                        color = C.Secondary, fontFamily = ElitFont, fontSize = 12.sp
+                        color = C.Secondary, fontFamily = ElitFont,
+                        fontSize = 12.sp, lineHeight = 17.sp
                     )
                     Spacer(Modifier.height(12.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        PillButton("Continue reading", primary = true) {
+                        PillButton("Continue reading", Modifier.weight(1f), primary = true) {
                             nav.navigate("pageText/${prefs.lastSourcePage}")
                         }
-                        PillButton("Search pages") { nav.navigate("search") }
+                        PillButton("Search pages", Modifier.weight(1f)) { nav.navigate("search") }
                     }
                 }
             }
@@ -178,13 +186,17 @@ fun ReaderScreen(vm: AppViewModel, nav: NavController) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 SectionHeader("Your PDFs", Modifier.weight(1f))
+                Spacer(Modifier.width(10.dp))
                 PillButton("Import PDF", accent = true) {
                     importer.launch(arrayOf("application/pdf"))
                 }
             }
             if (message != null) {
                 Spacer(Modifier.height(8.dp))
-                Text(message!!, color = C.Secondary, fontFamily = ElitFont, fontSize = 13.sp)
+                Text(
+                    message!!, color = C.Secondary, fontFamily = ElitFont,
+                    fontSize = 13.sp, lineHeight = 18.sp
+                )
             }
         }
         if (pdfDocs.isEmpty()) {
@@ -204,11 +216,15 @@ fun ReaderScreen(vm: AppViewModel, nav: NavController) {
                         Column(Modifier.weight(1f)) {
                             Text(
                                 doc.name, color = C.Text, fontFamily = ElitFont,
-                                fontSize = 16.sp, fontWeight = FontWeight.Bold
+                                fontSize = 16.sp, lineHeight = 23.sp,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 2, overflow = TextOverflow.Ellipsis
                             )
                             Text(
                                 "${doc.pageCount} pages · last read page ${doc.lastPage + 1}",
-                                color = C.Secondary, fontFamily = ElitFont, fontSize = 13.sp
+                                color = C.Secondary, fontFamily = ElitFont,
+                                fontSize = 13.sp, lineHeight = 18.sp,
+                                maxLines = 2, overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
@@ -219,10 +235,10 @@ fun ReaderScreen(vm: AppViewModel, nav: NavController) {
                     )
                     Spacer(Modifier.height(12.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        PillButton("Open", primary = true) {
+                        PillButton("Open", Modifier.weight(1f), primary = true) {
                             nav.navigate("pdfView/${Uri.encode(doc.uriString)}")
                         }
-                        PillButton("Remove") { vm.deletePdfDoc(doc.uriString) }
+                        PillButton("Remove", Modifier.weight(1f)) { vm.deletePdfDoc(doc.uriString) }
                     }
                 }
             }
@@ -231,6 +247,7 @@ fun ReaderScreen(vm: AppViewModel, nav: NavController) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PageTextScreen(vm: AppViewModel, nav: NavController, startPage: Int) {
     val content by vm.content.collectAsState()
@@ -269,13 +286,17 @@ fun PageTextScreen(vm: AppViewModel, nav: NavController, startPage: Int) {
             Column(Modifier.weight(1f)) {
                 Text(
                     "Reading · page $page", color = C.Text, fontFamily = ElitFont,
-                    fontSize = 19.sp, fontWeight = FontWeight.Bold
+                    fontSize = 19.sp, lineHeight = 26.sp, fontWeight = FontWeight.Bold,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     "ELit reading pages",
-                    color = C.Secondary, fontFamily = ElitFont, fontSize = 12.sp
+                    color = C.Secondary, fontFamily = ElitFont,
+                    fontSize = 12.sp, lineHeight = 17.sp,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
             }
+            Spacer(Modifier.width(8.dp))
             CircleButton(if (bookmarked) "★" else "☆", selected = bookmarked) {
                 vm.toggleBookmark("page", page.toString(), "Reading page $page")
             }
@@ -286,16 +307,17 @@ fun PageTextScreen(vm: AppViewModel, nav: NavController, startPage: Int) {
             Spacer(Modifier.height(10.dp))
             Text(
                 "${matches.size} pages match — tap to jump:",
-                color = C.Secondary, fontFamily = ElitFont, fontSize = 12.sp
+                color = C.Secondary, fontFamily = ElitFont,
+                fontSize = 12.sp, lineHeight = 17.sp
             )
             Spacer(Modifier.height(8.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                matches.chunked(6).take(2).forEach { rowPages ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        rowPages.forEach { p ->
-                            Chip("p.${p.page}", selected = p.page == page) { page = p.page }
-                        }
-                    }
+            // FlowRow wraps instead of the old fixed 6-per-row chunk overflowing.
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                matches.take(12).forEach { p ->
+                    Chip("p.${p.page}", selected = p.page == page) { page = p.page }
                 }
             }
         }
@@ -344,7 +366,9 @@ fun PageTextScreen(vm: AppViewModel, nav: NavController, startPage: Int) {
             }
             Text(
                 "$page / $maxPage", color = C.Secondary,
-                fontFamily = ElitFont, fontSize = 13.sp, fontWeight = FontWeight.SemiBold
+                fontFamily = ElitFont, fontSize = 13.sp, lineHeight = 18.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1, softWrap = false, textAlign = TextAlign.Center
             )
             PillButton("Next ›", Modifier.weight(1f), primary = true) {
                 if (page < maxPage) page++
@@ -429,19 +453,25 @@ fun PdfViewScreen(vm: AppViewModel, nav: NavController, uriString: String) {
             CircleButton("‹") { nav.popBackStack() }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
+                // Three 44dp buttons squeeze this column: allow 2 lines + ellipsis
+                // instead of hard-clipping a long file name on one line.
                 Text(
                     doc?.name ?: "PDF", color = C.Text, fontFamily = ElitFont,
-                    fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1
+                    fontSize = 17.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold,
+                    maxLines = 2, overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     "Page ${page + 1} of $pageCount",
-                    color = C.Secondary, fontFamily = ElitFont, fontSize = 12.sp
+                    color = C.Secondary, fontFamily = ElitFont,
+                    fontSize = 12.sp, lineHeight = 17.sp,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
             }
+            Spacer(Modifier.width(6.dp))
             CircleButton("−") { zoom = (zoom - 0.25f).coerceAtLeast(0.5f) }
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(6.dp))
             CircleButton("+") { zoom = (zoom + 0.25f).coerceAtMost(3f) }
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(6.dp))
             CircleButton(if (bookmarked) "★" else "☆", selected = bookmarked) {
                 vm.toggleBookmark(
                     "pdfpage", "$uriString:$page",
@@ -462,19 +492,26 @@ fun PdfViewScreen(vm: AppViewModel, nav: NavController, uriString: String) {
                         Modifier
                             .fillMaxSize()
                             .verticalScroll(rememberScrollState())
-                            .horizontalScroll(rememberScrollState())
                     ) {
-                        Image(
-                            bitmap = bitmap!!.asImageBitmap(),
-                            contentDescription = "PDF page ${page + 1}",
-                            contentScale = ContentScale.FillWidth,
-                            modifier = Modifier
-                                .width((360 * zoom).dp)
-                                .shadow(3.dp, RoundedCornerShape(16.dp))
-                                .clip(RoundedCornerShape(16.dp))
-                                .background(Color.White)
-                                .border(1.dp, C.Border, RoundedCornerShape(16.dp))
-                        )
+                        // Only the page image scrolls sideways; the note section
+                        // stays aligned to the screen width below it.
+                        Box(
+                            Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(rememberScrollState()),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Image(
+                                bitmap = bitmap!!.asImageBitmap(),
+                                contentDescription = "PDF page ${page + 1}",
+                                contentScale = ContentScale.FillWidth,
+                                modifier = Modifier
+                                    .width((360 * zoom).dp)
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .background(Color.White)
+                                    .border(1.dp, C.Border, RoundedCornerShape(16.dp))
+                            )
+                        }
                         Spacer(Modifier.height(16.dp))
                         SectionHeader("Page note / highlight")
                         Spacer(Modifier.height(10.dp))
@@ -482,7 +519,7 @@ fun PdfViewScreen(vm: AppViewModel, nav: NavController, uriString: String) {
                             value = noteDraft,
                             onValueChange = { noteDraft = it },
                             placeholder = "Save a note for this page…",
-                            modifier = Modifier.width(360.dp)
+                            modifier = Modifier.fillMaxWidth()
                         )
                         Spacer(Modifier.height(12.dp))
                         PillButton("Save note", primary = true) {
@@ -506,7 +543,9 @@ fun PdfViewScreen(vm: AppViewModel, nav: NavController, uriString: String) {
             PillButton("‹ Prev", Modifier.weight(1f)) { if (page > 0) page-- }
             Text(
                 "${page + 1} / $pageCount", color = C.Secondary,
-                fontFamily = ElitFont, fontSize = 13.sp, fontWeight = FontWeight.SemiBold
+                fontFamily = ElitFont, fontSize = 13.sp, lineHeight = 18.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1, softWrap = false, textAlign = TextAlign.Center
             )
             PillButton("Next ›", Modifier.weight(1f), primary = true) {
                 if (page < pageCount - 1) page++
@@ -551,7 +590,7 @@ fun SearchScreen(vm: AppViewModel, nav: NavController) {
             .fillMaxSize()
             .background(C.Bg)
             .padding(horizontal = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
             Spacer(Modifier.height(12.dp))
@@ -614,10 +653,15 @@ fun SearchScreen(vm: AppViewModel, nav: NavController) {
                     Column {
                         Text(
                             mcq.question, color = C.Text, fontFamily = ElitFont,
-                            fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold
+                            fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold
                         )
                         Spacer(Modifier.height(8.dp))
-                        TagChip("Answer: ${mcq.options[mcq.answer]}", C.MintChip)
+                        // Cap the chip so a long answer ellipsizes inside the card
+                        // instead of running past the panel edge.
+                        TagChip(
+                            "Answer: ${mcq.options[mcq.answer]}", C.MintChip,
+                            Modifier.widthIn(max = 280.dp)
+                        )
                     }
                 }
             }
@@ -629,10 +673,12 @@ fun SearchScreen(vm: AppViewModel, nav: NavController) {
                     Column {
                         Text(
                             card.front, color = C.Text, fontFamily = ElitFont,
-                            fontSize = 14.sp, fontWeight = FontWeight.Bold
+                            fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold
                         )
+                        Spacer(Modifier.height(3.dp))
                         Text(
-                            card.back, color = C.Secondary, fontFamily = ElitFont, fontSize = 13.sp
+                            card.back, color = C.Secondary, fontFamily = ElitFont,
+                            fontSize = 13.sp, lineHeight = 19.sp
                         )
                     }
                 }
@@ -653,7 +699,7 @@ fun SearchScreen(vm: AppViewModel, nav: NavController) {
                         Spacer(Modifier.height(8.dp))
                         Text(
                             snippet, color = C.Secondary, fontFamily = ElitFont,
-                            fontSize = 12.sp, lineHeight = 17.sp
+                            fontSize = 12.sp, lineHeight = 18.sp
                         )
                     }
                 }
@@ -680,7 +726,7 @@ fun BookmarksScreen(vm: AppViewModel, nav: NavController) {
             .fillMaxSize()
             .background(C.Bg)
             .padding(horizontal = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
             Spacer(Modifier.height(12.dp))
@@ -718,7 +764,7 @@ fun BookmarksScreen(vm: AppViewModel, nav: NavController) {
                     Column(Modifier.weight(1f)) {
                         Text(
                             b.title, color = C.Text, fontFamily = ElitFont,
-                            fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold
+                            fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold
                         )
                         Spacer(Modifier.height(4.dp))
                         TagChip(b.type.uppercase(), pastelFor(i + 1))
@@ -735,9 +781,11 @@ fun BookmarksScreen(vm: AppViewModel, nav: NavController) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             n.title, color = C.Text, fontFamily = ElitFont,
-                            fontSize = 14.sp, fontWeight = FontWeight.Bold,
+                            fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold,
+                            maxLines = 2, overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f)
                         )
+                        Spacer(Modifier.width(8.dp))
                         CircleButton("✕") { vm.deleteNote(n.id) }
                     }
                     Spacer(Modifier.height(6.dp))
@@ -796,7 +844,7 @@ fun StatsScreen(vm: AppViewModel, nav: NavController) {
             .fillMaxSize()
             .background(C.Bg)
             .padding(horizontal = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
             Spacer(Modifier.height(12.dp))
@@ -806,10 +854,10 @@ fun StatsScreen(vm: AppViewModel, nav: NavController) {
             Panel(Modifier.fillMaxWidth(), background = C.Mint) {
                 Column {
                     Row(Modifier.fillMaxWidth()) {
-                        StatCell("${attempts.size}", "Attempted", Modifier.weight(1f))
-                        StatCell("$correct", "Correct", Modifier.weight(1f))
-                        StatCell("${attempts.size - correct}", "Incorrect", Modifier.weight(1f))
-                        StatCell("$accuracy%", "Accuracy", Modifier.weight(1f))
+                        StatsCell("${attempts.size}", "Attempted", Modifier.weight(1f))
+                        StatsCell("$correct", "Correct", Modifier.weight(1f))
+                        StatsCell("${attempts.size - correct}", "Incorrect", Modifier.weight(1f))
+                        StatsCell("$accuracy%", "Accuracy", Modifier.weight(1f))
                     }
                     Spacer(Modifier.height(14.dp))
                     ThinProgress(accuracy / 100f)
@@ -839,9 +887,12 @@ fun StatsScreen(vm: AppViewModel, nav: NavController) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(
                                         topic.title, color = C.Text, fontFamily = ElitFont,
-                                        fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+                                        fontSize = 14.sp, lineHeight = 20.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        maxLines = 2, overflow = TextOverflow.Ellipsis,
                                         modifier = Modifier.weight(1f)
                                     )
+                                    Spacer(Modifier.width(8.dp))
                                     TagChip(
                                         "$pct% · $total",
                                         if (pct < 60) C.PinkChip else C.MintChip
@@ -867,9 +918,11 @@ fun StatsScreen(vm: AppViewModel, nav: NavController) {
                             Spacer(Modifier.width(12.dp))
                             Text(
                                 topic.title, color = C.Text, fontFamily = ElitFont,
-                                fontSize = 15.sp, fontWeight = FontWeight.Bold,
+                                fontSize = 15.sp, lineHeight = 22.sp, fontWeight = FontWeight.Bold,
+                                maxLines = 2, overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.weight(1f)
                             )
+                            Spacer(Modifier.width(8.dp))
                             TagChip("$pct%", C.PinkChip)
                         }
                     }
@@ -890,19 +943,50 @@ fun StatsScreen(vm: AppViewModel, nav: NavController) {
                                         " · " + (content.topic(s.topicId)?.title ?: s.topicId)
                                     } else "",
                                 color = C.Text, fontFamily = ElitFont, fontSize = 14.sp,
-                                fontWeight = FontWeight.SemiBold
+                                lineHeight = 20.sp, fontWeight = FontWeight.SemiBold,
+                                maxLines = 2, overflow = TextOverflow.Ellipsis
                             )
                             Text(
                                 fmt.format(Date(s.ts)), color = C.Tertiary,
-                                fontFamily = ElitFont, fontSize = 12.sp
+                                fontFamily = ElitFont, fontSize = 12.sp, lineHeight = 17.sp,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis
                             )
                         }
+                        Spacer(Modifier.width(8.dp))
                         TagChip("${s.correct}/${s.total}", C.Lavender)
                     }
                 }
             }
         }
         item { Spacer(Modifier.height(10.dp)) }
+    }
+}
+
+/**
+ * Local stat cell: the shared StatCell's letter-spaced uppercase label
+ * ("INCORRECT") overflows its quarter-width cell at large font scales and
+ * collides with neighbours, so cap label scaling and ellipsize both lines.
+ */
+@Composable
+private fun StatsCell(value: String, label: String, modifier: Modifier) {
+    val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
+    Column(
+        modifier.padding(horizontal = 2.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            value, color = C.Text, fontFamily = ElitFont,
+            fontSize = 24.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold,
+            maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center
+        )
+        Text(
+            label.uppercase(), color = C.GreenDark, fontFamily = ElitFont,
+            fontSize = (10f / fontScale).sp, lineHeight = (14f / fontScale).sp,
+            fontWeight = FontWeight.Bold, letterSpacing = (0.8f / fontScale).sp,
+            maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center
+        )
     }
 }
 
@@ -917,23 +1001,38 @@ private fun SettingRow(
 ) {
     var m = Modifier.fillMaxWidth()
     if (onClick != null) m = m.clickable { onClick() }
-    Row(m, verticalAlignment = Alignment.CenterVertically) {
+    Row(m.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
         IconCircle(glyph, iconBg, 44)
         Spacer(Modifier.width(12.dp))
+        // Weighted text column: the trailing Switch/chevron is measured at its
+        // intrinsic size first, so it is never squeezed; long Bangla+English
+        // title/subtitle wrap inside the remaining width instead of overlapping it.
         Column(Modifier.weight(1f)) {
             Text(
                 title, color = C.Text, fontFamily = ElitFont,
-                fontSize = 15.sp, fontWeight = FontWeight.Bold
+                fontSize = 15.sp, lineHeight = 22.sp, fontWeight = FontWeight.Bold,
+                maxLines = 2, overflow = TextOverflow.Ellipsis
             )
-            Text(subtitle, color = C.Secondary, fontFamily = ElitFont, fontSize = 12.sp)
+            Text(
+                subtitle, color = C.Secondary, fontFamily = ElitFont,
+                fontSize = 12.sp, lineHeight = 17.sp
+            )
         }
-        if (trailing != null) trailing()
-        else if (onClick != null) {
-            Text("›", color = C.Tertiary, fontFamily = ElitFont, fontSize = 20.sp)
+        if (trailing != null) {
+            Spacer(Modifier.width(12.dp))
+            trailing()
+        } else if (onClick != null) {
+            Spacer(Modifier.width(8.dp))
+            Text(
+                "›", color = C.Tertiary, fontFamily = ElitFont,
+                fontSize = 20.sp, lineHeight = 24.sp,
+                maxLines = 1, softWrap = false
+            )
         }
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SettingsScreen(vm: AppViewModel, nav: NavController) {
     val context = LocalContext.current
@@ -975,7 +1074,7 @@ fun SettingsScreen(vm: AppViewModel, nav: NavController) {
         Modifier
             .fillMaxSize()
             .background(C.Bg),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         // Pastel purple profile header with an overlapping white card.
         item {
@@ -998,14 +1097,17 @@ fun SettingsScreen(vm: AppViewModel, nav: NavController) {
                         Column(Modifier.weight(1f)) {
                             Text(
                                 "Settings", color = Color.White, fontFamily = ElitFont,
-                                fontSize = 28.sp, fontWeight = FontWeight.Bold
+                                fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis
                             )
                             Text(
                                 "Make ELit yours",
                                 color = Color.White.copy(alpha = 0.85f),
-                                fontFamily = ElitFont, fontSize = 13.sp
+                                fontFamily = ElitFont, fontSize = 13.sp, lineHeight = 18.sp,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis
                             )
                         }
+                        Spacer(Modifier.width(10.dp))
                         CircleButton("★", onClick = { nav.navigate("bookmarks") })
                         Spacer(Modifier.width(10.dp))
                         CircleButton("⌕") { nav.navigate("search") }
@@ -1031,27 +1133,31 @@ fun SettingsScreen(vm: AppViewModel, nav: NavController) {
                                 Column(Modifier.weight(1f)) {
                                     Text(
                                         "ELit", color = C.Text, fontFamily = ElitFont,
-                                        fontSize = 21.sp, fontWeight = FontWeight.Bold
+                                        fontSize = 21.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold,
+                                        maxLines = 1, overflow = TextOverflow.Ellipsis
                                     )
                                     Text(
                                         "English Literature · BCS Preparation",
-                                        color = C.Secondary, fontFamily = ElitFont, fontSize = 12.sp
+                                        color = C.Secondary, fontFamily = ElitFont,
+                                        fontSize = 12.sp, lineHeight = 17.sp
                                     )
                                     Spacer(Modifier.height(5.dp))
                                     TagChip("Developer: Mehedi", C.Lavender)
                                 }
                             }
                             Spacer(Modifier.height(14.dp))
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            // FlowRow: the two fixed 3-chip rows overflowed the card
+                            // on narrow screens / large font scales.
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
                                 TagChip("${formatCount(content.topics.size)} topics", C.MintChip)
                                 TagChip(
                                     "${formatCount(content.directoryAuthors().size)} authors",
                                     C.Lavender
                                 )
                                 TagChip("${formatCount(content.mcqs.size)} MCQs", C.YellowChip)
-                            }
-                            Spacer(Modifier.height(8.dp))
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 TagChip(
                                     "${formatCount(content.flashcards.size)} flashcards",
                                     C.PinkChip
@@ -1079,7 +1185,7 @@ fun SettingsScreen(vm: AppViewModel, nav: NavController) {
                 ) {
                     Text(
                         message!!, color = C.Text, fontFamily = ElitFont,
-                        fontSize = 14.sp, fontWeight = FontWeight.SemiBold
+                        fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold
                     )
                 }
             }
@@ -1097,7 +1203,10 @@ fun SettingsScreen(vm: AppViewModel, nav: NavController) {
                             "Choose how topic explanations are shown"
                         )
                         Spacer(Modifier.height(14.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
                             Chip("English + বাংলা", selected = prefs.language == "bilingual") {
                                 vm.setLanguage("bilingual")
                             }
@@ -1258,15 +1367,17 @@ fun SettingsScreen(vm: AppViewModel, nav: NavController) {
                         )
                         Spacer(Modifier.height(14.dp))
                         if (!confirmClear) {
-                            PillButton("Clear practice progress") { confirmClear = true }
+                            PillButton("Clear practice progress", Modifier.fillMaxWidth()) {
+                                confirmClear = true
+                            }
                         } else {
                             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                PillButton("Yes, clear it", primary = true) {
+                                PillButton("Yes, clear it", Modifier.weight(1f), primary = true) {
                                     vm.clearProgress()
                                     confirmClear = false
                                     message = "Practice progress cleared."
                                 }
-                                PillButton("Keep it") { confirmClear = false }
+                                PillButton("Keep it", Modifier.weight(1f)) { confirmClear = false }
                             }
                         }
                     }
@@ -1278,7 +1389,7 @@ fun SettingsScreen(vm: AppViewModel, nav: NavController) {
             Text(
                 "Made by Mehedi · github.com/mehedieh",
                 color = C.Tertiary, fontFamily = ElitFont,
-                fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                fontSize = 12.sp, lineHeight = 17.sp, fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -1294,7 +1405,7 @@ fun SettingsScreen(vm: AppViewModel, nav: NavController) {
                             message = "Could not open the browser."
                         }
                     }
-                    .padding(vertical = 6.dp)
+                    .padding(horizontal = 20.dp, vertical = 6.dp)
             )
             Spacer(Modifier.height(10.dp))
         }

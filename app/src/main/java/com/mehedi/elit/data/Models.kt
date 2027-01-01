@@ -71,10 +71,50 @@ data class Mcq(
     val difficulty: String,
     val source: String,
     /** Directory author this question is about, when linked. Null = unlinked. */
-    val authorId: String? = null
+    val authorId: String? = null,
+    /** Extra topics this question also practises (overview topics). */
+    val topicIds: List<String> = emptyList(),
+    /** Govt exams this question is tagged for, e.g. "bcs", "bb-ad". */
+    val exams: List<String> = emptyList(),
+    /** Frequency tier: "Repeated ★", "Important" or "High-yield". */
+    val tier: String = "",
+    val explanationBn: String = ""
 ) {
     fun isCorrect(selected: Int): Boolean = selected == answer
 }
+
+/** One govt-job exam set in the Govt Job Practice section. */
+data class GovtExam(
+    val id: String,
+    val title: String,
+    val shortName: String,
+    val pattern: String,
+    val focus: List<String>,
+    val tip: String
+)
+
+/** One BCS preliminary exam (35th-51st) in the BCS Preparation section. */
+data class BcsExam(
+    val number: Int,
+    val title: String,
+    val date: String,
+    val type: String, // General / Special
+    val totalQuestions: Int,
+    val minutes: Int,
+    val note: String
+)
+
+data class BcsReading(val heading: String, val body: String, val bodyBn: String)
+
+/** One BCS subject with detailed reading material. */
+data class BcsSubject(
+    val id: String,
+    val title: String,
+    val banglaTitle: String,
+    val marks: Int,
+    val focus: List<String>,
+    val reading: List<BcsReading>
+)
 
 data class Flashcard(
     val id: String,
@@ -104,10 +144,23 @@ data class Content(
     val pages: List<PageText>,
     val authors: List<Author> = emptyList(),
     val quotes: List<QuoteItem> = emptyList(),
-    val epithets: List<EpithetItem> = emptyList()
+    val epithets: List<EpithetItem> = emptyList(),
+    val govtExams: List<GovtExam> = emptyList(),
+    val bcsExams: List<BcsExam> = emptyList(),
+    val bcsSubjects: List<BcsSubject> = emptyList(),
+    val bcsMcqs: List<Mcq> = emptyList()
 ) {
     fun topic(id: String): Topic? = topics.firstOrNull { it.id == id }
-    fun mcqsForTopic(id: String): List<Mcq> = mcqs.filter { it.topicId == id }
+    fun mcqsForTopic(id: String): List<Mcq> =
+        mcqs.filter { it.topicId == id || id in it.topicIds }
+    fun govtExam(id: String): GovtExam? = govtExams.firstOrNull { it.id == id }
+    fun mcqsForExam(id: String): List<Mcq> = mcqs.filter { id in it.exams }
+    fun bcsExam(number: Int): BcsExam? = bcsExams.firstOrNull { it.number == number }
+    fun bcsSubject(id: String): BcsSubject? = bcsSubjects.firstOrNull { it.id == id }
+    fun bcsQuestionsForExam(number: Int): List<Mcq> =
+        bcsMcqs.filter { "bcs$number" in it.exams }
+    fun bcsQuestionsForSubject(id: String): List<Mcq> =
+        bcsMcqs.filter { it.topicId == id }
     fun pageText(page: Int): PageText? = pages.firstOrNull { it.page == page }
     fun author(id: String): Author? = directoryAuthors().firstOrNull { it.id == id }
     fun mcqsForAuthor(id: String): List<Mcq> = mcqs.filter { it.authorId == id }
@@ -197,7 +250,8 @@ object ContentParser {
             pages = parsePages(root.optJSONArray("pages")),
             authors = parseAuthors(root.optJSONArray("authors")),
             quotes = parseQuotes(root.optJSONArray("quotes")),
-            epithets = parseEpithets(root.optJSONArray("epithets"))
+            epithets = parseEpithets(root.optJSONArray("epithets")),
+            govtExams = parseGovtExams(root.optJSONArray("govtExams"))
         )
     }
 
@@ -372,11 +426,69 @@ object ContentParser {
                     page = o.optInt("page"),
                     difficulty = o.optString("difficulty", "Medium"),
                     source = o.optString("source"),
-                    authorId = cleanOrNull(o, "authorId")
+                    authorId = cleanOrNull(o, "authorId"),
+                    topicIds = strings(o.optJSONArray("topicIds")),
+                    exams = strings(o.optJSONArray("exams")),
+                    tier = clean(o, "tier"),
+                    explanationBn = clean(o, "explanationBn")
                 )
             )
         }
         return out
+    }
+
+    private fun parseGovtExams(arr: JSONArray?): List<GovtExam> {
+        if (arr == null) return emptyList()
+        val out = ArrayList<GovtExam>(arr.length())
+        for (i in 0 until arr.length()) {
+            val o = arr.optJSONObject(i) ?: continue
+            val id = clean(o, "id")
+            if (id.isEmpty()) continue
+            out.add(
+                GovtExam(
+                    id = id,
+                    title = clean(o, "title"),
+                    shortName = clean(o, "shortName"),
+                    pattern = clean(o, "pattern"),
+                    focus = strings(o.optJSONArray("focus")),
+                    tip = clean(o, "tip")
+                )
+            )
+        }
+        return out
+    }
+
+    /** Parses assets/bcs.json into (exams, subjects, questions). Tolerant. */
+    fun parseBcs(json: String): Triple<List<BcsExam>, List<BcsSubject>, List<Mcq>> {
+        val root = JSONObject(json)
+        val exams = ArrayList<BcsExam>()
+        val eArr = root.optJSONArray("exams")
+        if (eArr != null) for (i in 0 until eArr.length()) {
+            val o = eArr.optJSONObject(i) ?: continue
+            exams.add(BcsExam(
+                number = o.optInt("number"), title = clean(o, "title"),
+                date = clean(o, "date"), type = clean(o, "type"),
+                totalQuestions = o.optInt("totalQuestions", 200),
+                minutes = o.optInt("minutes", 120), note = clean(o, "note")
+            ))
+        }
+        val subjects = ArrayList<BcsSubject>()
+        val sArr = root.optJSONArray("subjects")
+        if (sArr != null) for (i in 0 until sArr.length()) {
+            val o = sArr.optJSONObject(i) ?: continue
+            val reading = ArrayList<BcsReading>()
+            val rArr = o.optJSONArray("reading")
+            if (rArr != null) for (j in 0 until rArr.length()) {
+                val r = rArr.optJSONObject(j) ?: continue
+                reading.add(BcsReading(clean(r, "heading"), clean(r, "body"), clean(r, "bodyBn")))
+            }
+            subjects.add(BcsSubject(
+                id = clean(o, "id"), title = clean(o, "title"),
+                banglaTitle = clean(o, "banglaTitle"), marks = o.optInt("marks"),
+                focus = strings(o.optJSONArray("focus")), reading = reading
+            ))
+        }
+        return Triple(exams, subjects, parseMcqs(root.optJSONArray("questions")))
     }
 
     private fun parseFlashcards(arr: JSONArray?): List<Flashcard> {

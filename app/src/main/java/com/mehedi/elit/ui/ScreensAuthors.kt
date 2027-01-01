@@ -3,6 +3,8 @@ package com.mehedi.elit.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
@@ -73,13 +76,13 @@ fun AuthorRow(
 ) {
     Panel(Modifier.fillMaxWidth(), onClick = onClick) {
         Column {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(verticalAlignment = Alignment.Top) {
                 IconCircle(authorInitial(author.name), pastelFor(index), 48)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
                         author.name, color = C.Text, fontFamily = ElitFont,
-                        fontSize = 16.sp, fontWeight = FontWeight.Bold, lineHeight = 20.sp,
+                        fontSize = 16.sp, fontWeight = FontWeight.Bold, lineHeight = 23.sp,
                         maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
                     val meta = listOf(
@@ -91,15 +94,23 @@ fun AuthorRow(
                     if (meta.isNotEmpty()) {
                         Text(
                             meta, color = C.Secondary, fontFamily = ElitFont,
-                            fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
+                            fontSize = 12.sp, lineHeight = 17.sp,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
                 Spacer(Modifier.width(8.dp))
                 if (author.period.isNotBlank()) {
-                    TagChip(author.period, pastelFor(index + 1))
+                    TagChip(
+                        author.period, pastelFor(index + 1),
+                        Modifier.widthIn(max = 120.dp).padding(top = 2.dp)
+                    )
+                    Spacer(Modifier.width(4.dp))
                 }
-                Text("  ›", color = C.Tertiary, fontFamily = ElitFont, fontSize = 20.sp)
+                Text(
+                    "›", color = C.Tertiary, fontFamily = ElitFont, fontSize = 20.sp,
+                    lineHeight = 26.sp, modifier = Modifier.padding(top = 2.dp)
+                )
             }
             if (mcqCount > 0) {
                 Spacer(Modifier.height(12.dp))
@@ -113,7 +124,8 @@ fun AuthorRow(
                     Text(
                         "${formatCount(attemptedCount)}/${formatCount(mcqCount)}",
                         color = C.Secondary, fontFamily = ElitFont,
-                        fontSize = 12.sp, fontWeight = FontWeight.SemiBold
+                        fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                        lineHeight = 17.sp, maxLines = 1
                     )
                 }
             }
@@ -138,13 +150,15 @@ fun QuoteRow(quote: QuoteItem, index: Int, onAuthorClick: ((String) -> Unit)? = 
             Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (quote.author.isNotBlank()) {
-                    TagChip(quote.author, pastelFor(index))
+                    TagChip(quote.author, pastelFor(index), Modifier.widthIn(max = 180.dp))
                     Spacer(Modifier.width(8.dp))
                 }
                 if (quote.work.isNotBlank()) {
                     Text(
                         quote.work, color = C.Secondary, fontFamily = ElitFont,
-                        fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
+                        fontSize = 12.sp, lineHeight = 17.sp,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
                     )
                 }
             }
@@ -160,7 +174,7 @@ fun EpithetRow(epithet: EpithetItem, index: Int, onAuthorClick: ((String) -> Uni
         Modifier.fillMaxWidth(),
         onClick = if (clickable) ({ onAuthorClick!!(epithet.authorId!!) }) else null
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(verticalAlignment = Alignment.Top) {
             IconCircle(
                 authorInitial(epithet.person.ifEmpty { epithet.epithet }),
                 pastelFor(index), 44
@@ -169,12 +183,12 @@ fun EpithetRow(epithet: EpithetItem, index: Int, onAuthorClick: ((String) -> Uni
             Column(Modifier.weight(1f)) {
                 Text(
                     epithet.epithet, color = C.Text, fontFamily = ElitFont,
-                    fontSize = 15.sp, fontWeight = FontWeight.Bold, lineHeight = 20.sp
+                    fontSize = 15.sp, fontWeight = FontWeight.Bold, lineHeight = 22.sp
                 )
                 if (epithet.person.isNotBlank()) {
                     Text(
                         epithet.person, color = C.Secondary, fontFamily = ElitFont,
-                        fontSize = 13.sp
+                        fontSize = 13.sp, lineHeight = 19.sp
                     )
                 }
                 if (epithet.detail.isNotBlank()) {
@@ -185,7 +199,11 @@ fun EpithetRow(epithet: EpithetItem, index: Int, onAuthorClick: ((String) -> Uni
                 }
             }
             if (clickable) {
-                Text("›", color = C.Tertiary, fontFamily = ElitFont, fontSize = 20.sp)
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    "›", color = C.Tertiary, fontFamily = ElitFont, fontSize = 20.sp,
+                    lineHeight = 26.sp, modifier = Modifier.padding(top = 2.dp)
+                )
             }
         }
     }
@@ -196,6 +214,7 @@ fun EpithetRow(epithet: EpithetItem, index: Int, onAuthorClick: ((String) -> Uni
  * header card, period/nationality chips, friendly EN + Bangla cards,
  * major works with years, key facts, linked-MCQ practice, bookmark, note.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AuthorScreen(vm: AppViewModel, nav: NavController, authorId: String) {
     val content by vm.content.collectAsState()
@@ -248,7 +267,7 @@ fun AuthorScreen(vm: AppViewModel, nav: NavController, authorId: String) {
             .fillMaxSize()
             .background(C.Bg)
             .padding(horizontal = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
             Spacer(Modifier.height(12.dp))
@@ -259,7 +278,8 @@ fun AuthorScreen(vm: AppViewModel, nav: NavController, authorId: String) {
                     if (indexInDirectory >= 0) {
                         "Author ${indexInDirectory + 1} of ${formatCount(directory.size)}"
                     } else "Author",
-                    C.Lavender
+                    C.Lavender,
+                    Modifier.widthIn(max = 200.dp)
                 )
                 Spacer(Modifier.weight(1f))
                 CircleButton(if (bookmarked) "★" else "☆", selected = bookmarked) {
@@ -280,28 +300,36 @@ fun AuthorScreen(vm: AppViewModel, nav: NavController, authorId: String) {
                         Text(
                             authorInitial(author.name), color = C.Ink,
                             fontFamily = ElitFont, fontSize = 28.sp,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold, lineHeight = 34.sp,
+                            maxLines = 1
                         )
                     }
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
                         Text(
                             author.name, color = C.Text, fontFamily = ElitFont,
-                            fontSize = 24.sp, fontWeight = FontWeight.Bold, lineHeight = 29.sp
+                            fontSize = 24.sp, fontWeight = FontWeight.Bold, lineHeight = 34.sp
                         )
                         if (author.dates.isNotBlank()) {
                             Text(
                                 author.dates, color = C.Secondary,
-                                fontFamily = ElitFont, fontSize = 14.sp
+                                fontFamily = ElitFont, fontSize = 14.sp, lineHeight = 20.sp
                             )
                         }
                     }
                 }
             }
             Spacer(Modifier.height(12.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (author.period.isNotBlank()) TagChip(author.period, C.Lavender)
-                if (author.nationality.isNotBlank()) TagChip(author.nationality, C.MintChip)
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                if (author.period.isNotBlank()) {
+                    TagChip(author.period, C.Lavender, Modifier.widthIn(max = 220.dp))
+                }
+                if (author.nationality.isNotBlank()) {
+                    TagChip(author.nationality, C.MintChip, Modifier.widthIn(max = 220.dp))
+                }
                 if (author.works.isNotEmpty()) {
                     TagChip("${formatCount(author.works.size)} major works", C.YellowChip)
                 }
@@ -318,12 +346,15 @@ fun AuthorScreen(vm: AppViewModel, nav: NavController, authorId: String) {
                                 "Your progress on this author",
                                 color = C.Text, fontFamily = ElitFont,
                                 fontSize = 14.sp, fontWeight = FontWeight.Bold,
+                                lineHeight = 20.sp,
                                 modifier = Modifier.weight(1f)
                             )
+                            Spacer(Modifier.width(10.dp))
                             Text(
                                 "${formatCount(attempted)}/${formatCount(linkedMcqs.size)}",
                                 color = C.Secondary, fontFamily = ElitFont,
-                                fontSize = 12.sp, fontWeight = FontWeight.SemiBold
+                                fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                                lineHeight = 17.sp, maxLines = 1
                             )
                         }
                         Spacer(Modifier.height(10.dp))
@@ -375,18 +406,21 @@ fun AuthorScreen(vm: AppViewModel, nav: NavController, authorId: String) {
                                 DividerLine()
                                 Spacer(Modifier.height(12.dp))
                             }
-                            Row(verticalAlignment = Alignment.CenterVertically) {
+                            Row(verticalAlignment = Alignment.Top) {
                                 IconCircle("▤", pastelFor(i), 40)
                                 Spacer(Modifier.width(12.dp))
                                 Text(
                                     work.title, color = C.Text, fontFamily = ElitFont,
                                     fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
-                                    lineHeight = 20.sp,
-                                    modifier = Modifier.weight(1f)
+                                    lineHeight = 22.sp,
+                                    modifier = Modifier.weight(1f).padding(top = 8.dp)
                                 )
                                 if (work.year.isNotBlank()) {
                                     Spacer(Modifier.width(8.dp))
-                                    TagChip(work.year, pastelFor(i + 1))
+                                    TagChip(
+                                        work.year, pastelFor(i + 1),
+                                        Modifier.widthIn(max = 110.dp).padding(top = 8.dp)
+                                    )
                                 }
                             }
                         }
@@ -410,7 +444,7 @@ fun AuthorScreen(vm: AppViewModel, nav: NavController, authorId: String) {
                             Row {
                                 Box(
                                     Modifier
-                                        .padding(top = 6.dp)
+                                        .padding(top = (6f * scale).dp)
                                         .size(8.dp)
                                         .clip(CircleShape)
                                         .background(C.Green)
@@ -440,14 +474,19 @@ fun AuthorScreen(vm: AppViewModel, nav: NavController, authorId: String) {
                         Column(Modifier.weight(1f)) {
                             Text(
                                 "Read the topic", color = C.Text, fontFamily = ElitFont,
-                                fontSize = 16.sp, fontWeight = FontWeight.Bold
+                                fontSize = 16.sp, fontWeight = FontWeight.Bold,
+                                lineHeight = 23.sp
                             )
                             Text(
                                 relatedTopic.title, color = C.Secondary,
-                                fontFamily = ElitFont, fontSize = 12.sp
+                                fontFamily = ElitFont, fontSize = 12.sp, lineHeight = 17.sp
                             )
                         }
-                        Text("›", color = C.Tertiary, fontFamily = ElitFont, fontSize = 22.sp)
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            "›", color = C.Tertiary, fontFamily = ElitFont, fontSize = 22.sp,
+                            lineHeight = 28.sp
+                        )
                     }
                 }
             }

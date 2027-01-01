@@ -38,7 +38,14 @@ class Store(private val context: Context) {
     fun loadContent(): Content {
         return try {
             val json = context.assets.open("content.json").bufferedReader().use { it.readText() }
-            ContentParser.parse(json)
+            val base = ContentParser.parse(json)
+            try {
+                val bcsJson = context.assets.open("bcs.json").bufferedReader().use { it.readText() }
+                val (exams, subjects, questions) = ContentParser.parseBcs(bcsJson)
+                base.copy(bcsExams = exams, bcsSubjects = subjects, bcsMcqs = questions)
+            } catch (e: Exception) {
+                base
+            }
         } catch (e: Exception) {
             Content.EMPTY
         }

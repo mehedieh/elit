@@ -97,7 +97,26 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun questionsFor(mode: String, topicId: String): List<Mcq> {
         val all = content.value.mcqs
         return when (mode) {
-            "topic" -> all.filter { it.topicId == topicId }.shuffled()
+            "topic" -> all.filter { it.topicId == topicId || topicId in it.topicIds }.shuffled()
+            // Govt Job Practice: second segment carries the exam id.
+            // Practice = 20 with instant feedback; timed = 25, answers at end.
+            "govt" -> all.filter { topicId in it.exams }.shuffled().take(20)
+            "govtExam" -> all.filter { topicId in it.exams }.shuffled().take(25)
+            // BCS Preparation: topicId carries exam number or subject id.
+            "bcsFull" -> content.value.bcsQuestionsForExam(topicId.toIntOrNull() ?: 0)
+            "bcsSubjectTest" -> content.value.bcsQuestionsForSubject(topicId).shuffled().take(30)
+            "bcsSimilar" -> content.value.bcsQuestionsForSubject(topicId).shuffled().take(20)
+            "bcsMixed" -> content.value.bcsMcqs.shuffled().take(50)
+            // Supplement GK set: topicId = subject id or "all".
+            "suppPractice" -> content.value.bcsMcqs.filter {
+                "supplement-gk" in it.exams && (topicId == "all" || it.topicId == topicId)
+            }.shuffled().take(20)
+            "suppExam" -> content.value.bcsMcqs.filter {
+                "supplement-gk" in it.exams && (topicId == "all" || it.topicId == topicId)
+            }.shuffled().take(25)
+            "suppAll" -> content.value.bcsMcqs.filter {
+                "supplement-gk" in it.exams && (topicId == "all" || it.topicId == topicId)
+            }
             // Author practice: route reuses quizSession/author/{authorId},
             // so the second segment carries the author id here.
             "author" -> all.filter { it.authorId == topicId }.shuffled()
@@ -109,7 +128,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             )
             "revision" -> {
                 val wrong = wrongQuestionIds()
-                all.filter { it.id in wrong }.shuffled()
+                (all + content.value.bcsMcqs).filter { it.id in wrong }.shuffled()
             }
             else -> all.shuffled().take(20) // practice batch
         }
