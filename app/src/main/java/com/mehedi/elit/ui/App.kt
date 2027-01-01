@@ -265,7 +265,7 @@ private fun PremiumBottomNav(currentRoute: String, onSelect: (Tab) -> Unit) {
                                 interactionSource = interaction,
                                 indication = null
                             ) { if (!selected) onSelect(tab) }
-                            .padding(horizontal = 2.dp, top = 9.dp, bottom = 7.dp),
+                            .padding(start = 2.dp, end = 2.dp, top = 9.dp, bottom = 7.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Box(
