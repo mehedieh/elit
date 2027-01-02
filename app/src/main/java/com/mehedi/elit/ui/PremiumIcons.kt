@@ -39,7 +39,8 @@ fun PremiumIcon(
         fun pt(x: Float, y: Float) = Offset(w * x, w * y)
         fun line(x1: Float, y1: Float, x2: Float, y2: Float, s: Stroke = stroke) =
             drawLine(color, pt(x1, y1), pt(x2, y2), strokeWidth = s.width, cap = StrokeCap.Round)
-        fun path(block: Path.() -> Unit, s: Stroke = stroke) {
+        // block last so call sites can use trailing-lambda syntax: path { ... }
+        fun path(s: Stroke = stroke, block: Path.() -> Unit) {
             val p = Path().apply(block)
             if (filled) drawPath(p, color) else drawPath(p, color, style = s)
         }
